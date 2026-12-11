@@ -158,17 +158,33 @@ func (h *MessageHandler) GetNearbyMessages(
 		return
 	}
 
+	var limit int32
+	if rawLimit := query.Get("limit"); rawLimit != "" {
+		parsedLimit, errLimit := strconv.Atoi(rawLimit)
+		if errLimit != nil || parsedLimit <= 0 {
+			http.Error(
+				w,
+				"limit query parameter must be a positive integer",
+				http.StatusBadRequest,
+			)
+			return
+		}
+		limit = int32(parsedLimit)
+	}
+
 	req := schema.NearbyRequest{
 		Latitude:  latitude,
 		Longitude: longitude,
 		Radius:    radius,
+		Limit:     limit,
 	}
 
-	messages, err := h.service.GetNearby(
+	messages, cacheStatus, err := h.service.GetNearby(
 		r.Context(),
 		req.Latitude,
 		req.Longitude,
 		req.Radius,
+		req.Limit,
 	)
 
 	if err != nil {
@@ -181,6 +197,9 @@ func (h *MessageHandler) GetNearbyMessages(
 	}
 
 	w.Header().Set("Content-Type", "application/json")
+	if cacheStatus != "" {
+		w.Header().Set("X-Cache", cacheStatus)
+	}
 
 	w.WriteHeader(http.StatusOK)
 

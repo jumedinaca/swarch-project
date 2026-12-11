@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"messages/db"
+	"messages/internal/cache"
 	"messages/internal/config"
 	"messages/internal/handler"
 	"messages/internal/messaging"
@@ -74,7 +75,7 @@ func main() {
 		slog.Warn("RABBITMQ_URL is empty; event publishing and moderation consumer are disabled")
 	}
 
-	// 5. Servicio
+	// 5. Servicio + Cache-Aside (Redis DB 2, fail-open)
 	messageService := service.NewMessageService(
 		messageRepository,
 		publisher,
@@ -83,6 +84,36 @@ func main() {
 		cfg.FailOpen,
 		cfg.FailClosed,
 	)
+	messageService.SetNearbyLimits(cfg.DefaultNearbyLimit, cfg.MaxNearbyLimit)
+
+	var redisClient *cache.RedisClient
+	var nearbyCache *cache.NearbyCache
+	if cfg.CacheEnabled && cfg.RedisURL != "" {
+		var err error
+		redisClient, err = cache.NewRedisClient(cfg.RedisURL, cfg.RedisTimeout, 32)
+		if err != nil {
+			slog.Warn("Invalid REDIS_URL; Cache-Aside disabled", "error", err)
+		} else {
+			defer redisClient.Close()
+			nearbyCache = cache.NewNearbyCache(redisClient, cfg.CacheNearbyTTL)
+			messageService.SetNearbyCache(nearbyCache)
+
+			pingCtx, pingCancel := context.WithTimeout(ctx, cfg.RedisTimeout)
+			if err := nearbyCache.Ping(pingCtx); err != nil {
+				slog.Warn("Redis unavailable at startup; Cache-Aside will operate fail-open", "error", err)
+			} else {
+				slog.Info("Cache-Aside enabled",
+					"redisDB", redisClient.DB(),
+					"ttlSeconds", int(cfg.CacheNearbyTTL.Seconds()),
+					"defaultLimit", cfg.DefaultNearbyLimit,
+					"maxLimit", cfg.MaxNearbyLimit,
+				)
+			}
+			pingCancel()
+		}
+	} else {
+		slog.Info("Cache-Aside disabled (REDIS_URL empty or CACHE_ENABLED=false)")
+	}
 
 	// 6. Consumidor de moderación
 	if consumerConn != nil {
@@ -175,11 +206,23 @@ func main() {
 			}
 		}
 
+		cacheState := "disabled"
+		if nearbyCache != nil {
+			cacheCtx, cacheCancel := context.WithTimeout(r.Context(), cfg.RedisTimeout)
+			if err := nearbyCache.Ping(cacheCtx); err == nil {
+				cacheState = "up"
+			} else {
+				cacheState = "down"
+			}
+			cacheCancel()
+		}
+
 		w.Header().Set("Content-Type", "application/json")
 		w.WriteHeader(httpStatus)
 		_ = json.NewEncoder(w).Encode(map[string]string{
 			"status": status,
 			"broker": broker,
+			"cache":  cacheState,
 		})
 	})
 

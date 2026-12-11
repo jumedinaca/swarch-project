@@ -5,7 +5,7 @@
 #   edge_net              — Borde: reverse-proxy, gateway, frontend, profile-web
 #   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta
 #   broker_net   (interna)— RabbitMQ + 9 microservicios de logica (sin gateway ni Redis)
-#   redis_net    (interna)— Redis + sus 3 clientes reales: gateway, auth, socket-gateway
+#   redis_net    (interna)— Redis + sus 4 clientes autorizados: gateway, auth, socket-gateway, messages
 #   *_db_net     (interna)— Red aislada por cada par servicio <-> base de datos
 #
 #   docker compose up --build --wait
@@ -308,13 +308,23 @@ services:
       # pasado este tiempo messages aplica FAIL_OPEN y publica en modo degradado.
       MODERATION_TIMEOUT_SECONDS: "5"
       PENDING_SWEEP_INTERVAL_SECONDS: "1"
+      # Cache-Aside Pattern (P&S Escenario 2): Redis DB 2 aislado de DB 0
+      # (socket-gateway) y DB 1 (rate limit / token blacklist).
+      REDIS_URL: redis://redis:6379/2
+      CACHE_ENABLED: ${CACHE_ENABLED:-true}
+      CACHE_NEARBY_TTL_SECONDS: ${CACHE_NEARBY_TTL_SECONDS:-20}
+      REDIS_TIMEOUT_MS: ${REDIS_TIMEOUT_MS:-250}
+      NEARBY_DEFAULT_LIMIT: ${NEARBY_DEFAULT_LIMIT:-100}
+      NEARBY_MAX_LIMIT: ${NEARBY_MAX_LIMIT:-200}
     depends_on:
       messages-db:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     healthcheck:
-      # /health comprueba la base de datos y reporta el estado del broker.
+      # /health comprueba la base de datos y reporta el estado del broker y caché.
       test: ["CMD-SHELL", "wget -qO- 'http://localhost:8080/health' || exit 1"]
       interval: 10s
       timeout: 3s
@@ -323,6 +333,7 @@ services:
     networks:
       - gateway_net
       - broker_net
+      - redis_net
       - messages_db_net
     restart: unless-stopped
 
@@ -719,7 +730,7 @@ volumes:
 #   edge_net              — Borde: reverse-proxy, gateway, frontend, profile-web
 #   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta
 #   broker_net   (interna)— RabbitMQ + 9 microservicios de logica (sin gateway ni Redis)
-#   redis_net    (interna)— Redis + sus 3 clientes reales: gateway, auth, socket-gateway
+#   redis_net    (interna)— Redis + sus 4 clientes autorizados: gateway, auth, socket-gateway, messages
 #   *_db_net     (interna)— Red aislada por cada par servicio <-> base de datos
 
 networks:
@@ -740,10 +751,11 @@ networks:
     driver: bridge
     internal: true
 
-  # Red de cache y seguridad en memoria: aisla Redis exclusivamente a sus 3
-  # clientes autorizados (gateway para rate limit/blacklist, auth para revocacion
-  # y socket-gateway para tickets/presencia/PubSub). Impide que los otros 7
-  # servicios accedan a Redis y mantiene a gateway aislado de moderation y email.
+  # Red de cache y seguridad en memoria: aisla Redis exclusivamente a sus 4
+  # clientes autorizados (gateway para rate limit/blacklist, auth para revocacion,
+  # socket-gateway para tickets/presencia/PubSub y messages para Cache-Aside DB 2).
+  # Impide que los otros 6 servicios accedan a Redis y mantiene a gateway aislado
+  # de moderation y email.
   redis_net:
     driver: bridge
     internal: true

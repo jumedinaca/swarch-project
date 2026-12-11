@@ -37,13 +37,15 @@ SELECT
 FROM messages m, point p
 WHERE m.status = 'PUBLISHED'
   AND ST_DWithin(m.location, p.location, $1::double precision)
-ORDER BY ST_Distance(m.location, p.location)
+ORDER BY ST_Distance(m.location, p.location) ASC, m.created_at DESC
+LIMIT $4::integer
 `
 
 type GetNearbyMessagesParams struct {
-	Radius    float64
-	Longitude float64
-	Latitude  float64
+	Radius     float64
+	Longitude  float64
+	Latitude   float64
+	LimitCount int32
 }
 
 type GetNearbyMessagesRow struct {
@@ -61,7 +63,7 @@ type GetNearbyMessagesRow struct {
 }
 
 func (q *Queries) GetNearbyMessages(ctx context.Context, arg GetNearbyMessagesParams) ([]GetNearbyMessagesRow, error) {
-	rows, err := q.db.Query(ctx, getNearbyMessages, arg.Radius, arg.Longitude, arg.Latitude)
+	rows, err := q.db.Query(ctx, getNearbyMessages, arg.Radius, arg.Longitude, arg.Latitude, arg.LimitCount)
 	if err != nil {
 		return nil, err
 	}

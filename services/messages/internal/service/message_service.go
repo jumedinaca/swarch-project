@@ -9,9 +9,15 @@ import (
 
 	"github.com/google/uuid"
 
+	"messages/internal/cache"
 	"messages/internal/domain"
 	"messages/internal/repository"
 	"messages/internal/schema"
+)
+
+const (
+	DefaultNearbyLimit int32 = 100
+	MaxNearbyLimit     int32 = 200
 )
 
 type EventPublisher interface {
@@ -20,13 +26,23 @@ type EventPublisher interface {
 	PublishMessageDeleted(ctx context.Context, message *domain.Message, correlationID uuid.UUID) error
 }
 
+// NearbyCache abstrae el gestor Cache-Aside para desacoplar la lógica de dominio de Redis.
+type NearbyCache interface {
+	Get(ctx context.Context, lat, lng, radius float64, limit int32) ([]*domain.Message, string, error)
+	Set(ctx context.Context, lat, lng, radius float64, limit int32, messages []*domain.Message) error
+	InvalidateAt(ctx context.Context, lat, lng float64) error
+}
+
 type MessageService struct {
 	repository           repository.MessageRepository
 	publisher            EventPublisher
+	nearbyCache          NearbyCache
 	moderationTimeout    time.Duration
 	pendingSweepInterval time.Duration
 	failOpen             bool
 	failClosed           bool
+	defaultNearbyLimit   int32
+	maxNearbyLimit       int32
 }
 
 func NewMessageService(
@@ -44,6 +60,23 @@ func NewMessageService(
 		pendingSweepInterval: pendingSweepInterval,
 		failOpen:             failOpen,
 		failClosed:           failClosed,
+		defaultNearbyLimit:   DefaultNearbyLimit,
+		maxNearbyLimit:       MaxNearbyLimit,
+	}
+}
+
+// SetNearbyCache configura opcionalmente el gestor Cache-Aside (Redis DB 2).
+func (s *MessageService) SetNearbyCache(nearbyCache NearbyCache) {
+	s.nearbyCache = nearbyCache
+}
+
+// SetNearbyLimits ajusta los límites por defecto y máximo de paginación de /messages/nearby.
+func (s *MessageService) SetNearbyLimits(defaultLimit, maxLimit int32) {
+	if defaultLimit > 0 {
+		s.defaultNearbyLimit = defaultLimit
+	}
+	if maxLimit >= s.defaultNearbyLimit {
+		s.maxNearbyLimit = maxLimit
 	}
 }
 
@@ -96,7 +129,16 @@ func (s *MessageService) UpdateMessage(
 		return nil, fmt.Errorf("message not found or user is not the owner")
 	}
 
-	return s.repository.Update(ctx, messageID, message)
+	updated, err := s.repository.Update(ctx, messageID, message)
+	if err != nil {
+		return nil, err
+	}
+
+	s.invalidateCacheAt(ctx, existing.Location.Latitude, existing.Location.Longitude)
+	if updated.Location.Latitude != existing.Location.Latitude || updated.Location.Longitude != existing.Location.Longitude {
+		s.invalidateCacheAt(ctx, updated.Location.Latitude, updated.Location.Longitude)
+	}
+	return updated, nil
 }
 
 func (s *MessageService) DeleteMessage(
@@ -122,6 +164,8 @@ func (s *MessageService) DeleteMessage(
 	if err != nil {
 		return err
 	}
+
+	s.invalidateCacheAt(ctx, deleted.Location.Latitude, deleted.Location.Longitude)
 
 	if s.publisher != nil {
 		if err := s.publisher.PublishMessageDeleted(ctx, deleted, uuid.New()); err != nil {
@@ -158,26 +202,64 @@ func (s *MessageService) GetNearby(
 	latitude float64,
 	longitude float64,
 	radius float64,
-) ([]*domain.Message, error) {
+	limit int32,
+) ([]*domain.Message, string, error) {
 
 	if latitude < -90 || latitude > 90 {
-		return nil, fmt.Errorf("invalid latitude")
+		return nil, cache.StatusBypass, fmt.Errorf("invalid latitude")
 	}
 
 	if longitude < -180 || longitude > 180 {
-		return nil, fmt.Errorf("invalid longitude")
+		return nil, cache.StatusBypass, fmt.Errorf("invalid longitude")
 	}
 
 	if radius <= 0 {
-		return nil, fmt.Errorf("radius must be greater than zero")
+		return nil, cache.StatusBypass, fmt.Errorf("radius must be greater than zero")
 	}
 
-	return s.repository.GetNearby(
+	if limit < 0 {
+		return nil, cache.StatusBypass, fmt.Errorf("limit must be greater than zero")
+	}
+	if limit == 0 {
+		limit = s.defaultNearbyLimit
+	}
+	if limit > s.maxNearbyLimit {
+		limit = s.maxNearbyLimit
+	}
+
+	cacheStatus := cache.StatusBypass
+	if s.nearbyCache != nil {
+		cached, status, err := s.nearbyCache.Get(ctx, latitude, longitude, radius, limit)
+		if err != nil {
+			slog.Warn("Cache-Aside lookup failed; falling back to PostGIS", "error", err)
+		} else if status == cache.StatusHit {
+			return cached, cache.StatusHit, nil
+		} else {
+			cacheStatus = cache.StatusMiss
+		}
+	}
+
+	messages, err := s.repository.GetNearby(
 		ctx,
 		latitude,
 		longitude,
 		radius,
+		limit,
 	)
+	if err != nil {
+		return nil, cacheStatus, err
+	}
+	if messages == nil {
+		messages = []*domain.Message{}
+	}
+
+	if s.nearbyCache != nil && cacheStatus == cache.StatusMiss {
+		if err := s.nearbyCache.Set(ctx, latitude, longitude, radius, limit, messages); err != nil {
+			slog.Warn("Cache-Aside write failed; returning PostGIS result", "error", err)
+		}
+	}
+
+	return messages, cacheStatus, nil
 }
 
 // HandleModerationCompleted aplica la decisión de moderación solo si la
@@ -250,6 +332,7 @@ func (s *MessageService) HandleModerationCompleted(
 	)
 
 	if updated.Status == domain.StatusPublished {
+		s.invalidateCacheAt(ctx, updated.Location.Latitude, updated.Location.Longitude)
 		s.publishPublished(ctx, updated, string(moderationStatus), event.CorrelationId)
 	}
 
@@ -335,10 +418,20 @@ func (s *MessageService) applyFailurePolicy(
 	)
 
 	if updated.Status == domain.StatusPublished {
+		s.invalidateCacheAt(ctx, updated.Location.Latitude, updated.Location.Longitude)
 		s.publishPublished(ctx, updated, decision, correlationID)
 	}
 
 	return nil
+}
+
+func (s *MessageService) invalidateCacheAt(ctx context.Context, lat, lng float64) {
+	if s.nearbyCache == nil {
+		return
+	}
+	if err := s.nearbyCache.InvalidateAt(ctx, lat, lng); err != nil {
+		slog.Warn("Cache-Aside invalidation failed", "error", err, "lat", lat, "lng", lng)
+	}
 }
 
 func (s *MessageService) publishPublished(
