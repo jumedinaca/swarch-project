@@ -1,7 +1,12 @@
-# Entorno completo de GeoPicto: frontends, API Gateway y los servicios de
-# autenticacion, mensajes, moderacion, red social, perfiles, calificaciones,
-# reputacion, correo y tiempo real, con sus bases de datos, RabbitMQ, Redis,
-# MinIO y Mailpit en la misma red.
+# Entorno completo de GeoPicto con segmentacion de redes Docker.
+#
+# Topologia de redes (Network Segmentation Pattern — Escenario 3):
+#
+#   edge_net              — Borde: reverse-proxy, gateway, frontend, profile-web
+#   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta
+#   broker_net   (interna)— RabbitMQ + 9 microservicios de logica (sin gateway ni Redis)
+#   redis_net    (interna)— Redis + sus 3 clientes reales: gateway, auth, socket-gateway
+#   *_db_net     (interna)— Red aislada por cada par servicio <-> base de datos
 #
 #   docker compose up --build --wait
 #
@@ -9,9 +14,10 @@
 # el prototipo (ver x-jwt-secret abajo). Para usar uno propio, define
 # JWT_SECRET en un archivo .env (ver .env.example).
 #
-# Se publican al host el gateway (:8080), el frontend Expo (:8081), el panel
-# SSR (:8082) y la bandeja de Mailpit (:8025). El resto de servicios se
-# alcanzan unicamente por la red interna de Compose.
+# Unicamente se publica al host el Reverse Proxy (:80/:443). El gateway, el
+# frontend Expo y el panel SSR se alcanzan unicamente a traves del proxy
+# (https://localhost, https://localhost/account); el resto de servicios
+# (incluido Mailpit en email_data_net), solo por redes internas segmentadas.
 
 name: geopicto
 
@@ -34,6 +40,12 @@ x-rabbitmq-exchange: &rabbitmq-exchange ${RABBITMQ_EXCHANGE:-geopicto.events}
 # socket-gateway. No se publica al host.
 x-internal-token: &internal-token ${INTERNAL_TOKEN:-dev-internal-token}
 
+# Interruptor compartido del Token Revocation Blacklist Pattern (Escenario 5).
+# Debe tener el mismo valor en auth (escribe) y gateway (consulta). Con false
+# se puede demostrar la vulnerabilidad: el access token sigue sirviendo hasta
+# que expira aunque se haya hecho logout.
+x-token-blacklist-enabled: &token-blacklist-enabled ${TOKEN_BLACKLIST_ENABLED:-true}
+
 services:
   # ---------------------------------------------------------------------------
   # Infraestructura compartida
@@ -50,6 +62,8 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
+    networks:
+      - broker_net
     restart: unless-stopped
 
   redis:
@@ -59,6 +73,8 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    networks:
+      - redis_net
     restart: unless-stopped
 
   # Almacenamiento S3 compatible de los avatares. El bucket es privado: los
@@ -78,19 +94,21 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - profile_data_net
     restart: unless-stopped
 
-  # Servidor SMTP local de desarrollo. Solo se publica la interfaz web (:8025)
-  # para inspeccionar los correos de bienvenida y transaccionales sin envio real.
+  # Servidor SMTP local de desarrollo. Permanece aislado en email_data_net
+  # (internal: true) sin puertos publicados al host (Limit Exposure).
   mailpit:
     image: axllent/mailpit:latest
-    ports:
-      - "8025:8025"
     healthcheck:
       test: ["CMD", "/mailpit", "readyz"]
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - email_data_net
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------
@@ -110,6 +128,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - auth_db_net
     restart: unless-stopped
 
   messages-db:
@@ -125,6 +145,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - messages_db_net
     restart: unless-stopped
 
   moderation-db:
@@ -140,6 +162,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - moderation_db_net
     restart: unless-stopped
 
   network-db:
@@ -155,6 +179,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - network_db_net
     restart: unless-stopped
 
   profile-db:
@@ -170,6 +196,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - profile_data_net
     restart: unless-stopped
 
   rating-db:
@@ -185,6 +213,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - rating_db_net
     restart: unless-stopped
 
   reputation-db:
@@ -200,6 +230,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - reputation_db_net
     restart: unless-stopped
 
   email-db:
@@ -215,6 +247,8 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    networks:
+      - email_data_net
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------
@@ -235,10 +269,17 @@ services:
       CORS_ORIGINS: ""
       RABBITMQ_URL: *rabbitmq-url
       RABBITMQ_EXCHANGE: *rabbitmq-exchange
+      # Redis compartido con el gateway para la blacklist de sesiones revocadas
+      # (Escenario 5). Misma base 1 que usa el gateway.
+      REDIS_URL: redis://redis:6379/1
+      TOKEN_BLACKLIST_ENABLED: *token-blacklist-enabled
+      TOKEN_BLACKLIST_PREFIX: ${TOKEN_BLACKLIST_PREFIX:-auth:revoked:}
     depends_on:
       auth-db:
         condition: service_healthy
       rabbitmq:
+        condition: service_healthy
+      redis:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
@@ -246,6 +287,11 @@ services:
       timeout: 5s
       start_period: 30s
       retries: 5
+    networks:
+      - gateway_net
+      - broker_net
+      - redis_net
+      - auth_db_net
     restart: unless-stopped
 
   messages:
@@ -274,6 +320,10 @@ services:
       timeout: 3s
       start_period: 60s
       retries: 5
+    networks:
+      - gateway_net
+      - broker_net
+      - messages_db_net
     restart: unless-stopped
 
   # Consume message.submitted.v1 y responde moderation.completed.v1. No se
@@ -300,6 +350,9 @@ services:
       timeout: 5s
       start_period: 30s
       retries: 5
+    networks:
+      - broker_net
+      - moderation_db_net
     restart: unless-stopped
 
   network:
@@ -330,6 +383,10 @@ services:
       timeout: 5s
       start_period: 30s
       retries: 5
+    networks:
+      - gateway_net
+      - broker_net
+      - network_db_net
     restart: unless-stopped
 
   profile:
@@ -346,10 +403,12 @@ services:
       MINIO_ACCESS_KEY: geopicto
       MINIO_SECRET_KEY: geopicto-minio-secret
       MINIO_BUCKET: geopicto-avatars
-      # avatarUrl apunta al gateway, que es lo unico que ve el navegador.
-      # EXPO_PUBLIC_API_GATEWAY_URL tambien se usa para el build del frontend,
-      # asi que al cambiar de host ambas cosas quedan alineadas.
-      AVATAR_PUBLIC_BASE_URL: ${EXPO_PUBLIC_API_GATEWAY_URL:-http://localhost:8080}/api/profiles/avatars
+      # avatarUrl apunta al gateway a traves del reverse proxy (HTTPS), que es
+      # lo unico que ve el navegador; una URL http:// causaria Mixed Content.
+      # EXPO_PUBLIC_API_GATEWAY_URL es el origen publico del proxy: tambien se
+      # usa para el build del frontend y para CORS y el Origin del WebSocket,
+      # asi que al cambiar de host (p. ej. a la IP LAN) todo queda alineado.
+      AVATAR_PUBLIC_BASE_URL: ${EXPO_PUBLIC_API_GATEWAY_URL:-https://localhost}/api/profiles/avatars
       # Vacio a proposito: el gateway agrega las cabeceras CORS.
       CORS_ORIGINS: ""
     depends_on:
@@ -365,6 +424,10 @@ services:
       timeout: 5s
       start_period: 30s
       retries: 5
+    networks:
+      - gateway_net
+      - broker_net
+      - profile_data_net
     restart: unless-stopped
 
   rating:
@@ -385,6 +448,10 @@ services:
       timeout: 5s
       start_period: 20s
       retries: 5
+    networks:
+      - gateway_net
+      - broker_net
+      - rating_db_net
     restart: unless-stopped
 
   reputation:
@@ -405,12 +472,24 @@ services:
       timeout: 5s
       start_period: 25s
       retries: 5
+    networks:
+      - gateway_net
+      - broker_net
+      - reputation_db_net
     restart: unless-stopped
 
   socket-gateway:
     build: ./services/realtime
     networks:
-      default:
+      gateway_net:
+        aliases:
+          - realtime
+          - socket-gateway
+      broker_net:
+        aliases:
+          - realtime
+          - socket-gateway
+      redis_net:
         aliases:
           - realtime
           - socket-gateway
@@ -420,7 +499,9 @@ services:
       RABBITMQ_URL: *rabbitmq-url
       RABBITMQ_EXCHANGE: *rabbitmq-exchange
       RABBITMQ_QUEUE: socket.events.q
-      WS_ALLOWED_ORIGINS: ${WS_ALLOWED_ORIGINS:-http://localhost:8081,http://localhost:8082,http://localhost:8080,http://127.0.0.1:8081,http://127.0.0.1:8082,http://127.0.0.1:8080,http://socket-gateway:8080,http://realtime:8080,http://gateway:8080}
+      # Origen del navegador en el handshake WSS (la pagina se sirve desde el
+      # reverse proxy) mas los aliases internos. Sin origenes http:// del host.
+      WS_ALLOWED_ORIGINS: ${WS_ALLOWED_ORIGINS:-${EXPO_PUBLIC_API_GATEWAY_URL:-https://localhost},https://localhost,https://127.0.0.1,http://socket-gateway:8080,http://realtime:8080,http://gateway:8080}
       INTERNAL_TOKEN: *internal-token
       APP_ENV: production
       CORS_ORIGINS: ""
@@ -467,6 +548,9 @@ services:
       timeout: 5s
       start_period: 30s
       retries: 5
+    networks:
+      - broker_net
+      - email_data_net
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------
@@ -486,10 +570,24 @@ services:
       REPUTATION_SERVICE_URL: http://reputation:8080
       SOCKET_GATEWAY_HTTP_URL: http://socket-gateway:8080
       SOCKET_GATEWAY_WS_URL: ws://socket-gateway:8080
-      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:8081,http://localhost:8082,http://127.0.0.1:8081,http://127.0.0.1:8082}
-    ports:
-      - "8080:8080"
+      # Origenes HTTPS servidos por el reverse proxy. Aunque la SPA y /api
+      # comparten origen, el gateway recibe http:// del proxy y trata como CORS
+      # las peticiones con Origin https://, por eso deben estar aqui.
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-${EXPO_PUBLIC_API_GATEWAY_URL:-https://localhost},https://localhost,https://127.0.0.1}
+      # Redis del gateway: Rate Limiting (esc. 4) y Token Blacklist (esc. 5). Base 1.
+      REDIS_URL: redis://redis:6379/1
+      # Umbrales y demas: ver rate-limit en gateway/src/main/resources/application.yml.
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      # Confiar en X-Forwarded-For / X-Real-IP: el gateway esta detras del Reverse Proxy.
+      RATE_LIMIT_TRUST_PROXY: ${RATE_LIMIT_TRUST_PROXY:-true}
+      # Token Revocation Blacklist (esc. 5). El interruptor debe coincidir con auth.
+      TOKEN_BLACKLIST_ENABLED: *token-blacklist-enabled
+      TOKEN_BLACKLIST_FAIL_OPEN: ${TOKEN_BLACKLIST_FAIL_OPEN:-true}
+      TOKEN_BLACKLIST_PREFIX: ${TOKEN_BLACKLIST_PREFIX:-auth:revoked:}
+    # Sin ports: solo se alcanza a traves de reverse-proxy (Escenario 2).
     depends_on:
+      redis:
+        condition: service_healthy
       auth:
         condition: service_healthy
       messages:
@@ -510,6 +608,10 @@ services:
       timeout: 5s
       start_period: 40s
       retries: 10
+    networks:
+      - edge_net
+      - gateway_net
+      - redis_net
     restart: unless-stopped
 
   # ---------------------------------------------------------------------------
@@ -522,10 +624,12 @@ services:
       args:
         # Expo incrusta las variables EXPO_PUBLIC_* al compilar, por eso van
         # como argumentos de build y no como variables de entorno del contenedor.
-        EXPO_PUBLIC_API_GATEWAY_URL: ${EXPO_PUBLIC_API_GATEWAY_URL:-http://localhost:8080}
+        # El API se sirve en el mismo origen que la app, a traves del proxy. En
+        # el navegador la app usa el origen HTTPS de la pagina; este valor
+        # aplica a la app nativa y al servidor de desarrollo de Expo.
+        EXPO_PUBLIC_API_GATEWAY_URL: ${EXPO_PUBLIC_API_GATEWAY_URL:-https://localhost}
         EXPO_PUBLIC_USE_MOCK_DATA: ${EXPO_PUBLIC_USE_MOCK_DATA:-false}
-    ports:
-      - "8081:80"
+    # Sin ports: solo se alcanza a traves de reverse-proxy (Escenario 2).
     depends_on:
       gateway:
         condition: service_healthy
@@ -535,6 +639,8 @@ services:
       timeout: 5s
       start_period: 5s
       retries: 3
+    networks:
+      - edge_net
     restart: unless-stopped
 
   # Panel SSR de cuenta (Next.js): perfil, mensajes, reputacion y red de amigos.
@@ -542,11 +648,11 @@ services:
   profile-web:
     build:
       context: ./frontend/profile-web
-    ports:
-      - "8082:3000"
+    # Sin ports: solo se alcanza a traves de reverse-proxy (Escenario 2).
     environment:
       API_GATEWAY_URL: http://gateway:8080
-      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # Cookies de sesion Secure: el navegador solo las envia por HTTPS.
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
     depends_on:
       gateway:
         condition: service_healthy
@@ -556,6 +662,42 @@ services:
       timeout: 5s
       start_period: 10s
       retries: 3
+    networks:
+      - edge_net
+    restart: unless-stopped
+
+  # ---------------------------------------------------------------------------
+  # Perimetro (Escenario de seguridad 2: Reverse Proxy Pattern)
+  # ---------------------------------------------------------------------------
+
+  # Unico punto de entrada HTTP(S) publicado al host. Enruta por ruta en
+  # https://localhost: /api y /api/ws -> gateway, /account y /login ->
+  # profile-web, el resto -> frontend. Aplica cabeceras de seguridad, limites y
+  # timeouts. Ver nginx/.
+  reverse-proxy:
+    build: ./nginx
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      # Certificados de Persona 1 (scripts/generate-certs.sh). Si no existen,
+      # el contenedor usa un autofirmado temporal.
+      - ./nginx/certs:/etc/nginx/certs:ro
+    depends_on:
+      gateway:
+        condition: service_healthy
+      frontend:
+        condition: service_healthy
+      profile-web:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1/healthz > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 5s
+      retries: 3
+    networks:
+      - edge_net
     restart: unless-stopped
 
 volumes:
@@ -568,3 +710,74 @@ volumes:
   profile_avatars:
   rating_data:
   reputation_data:
+
+# =============================================================================
+# Redes segmentadas (Network Segmentation Pattern — Escenario 3)
+# =============================================================================
+#
+# Topologia (12 redes: 1 perimetral + 11 internal: true):
+#   edge_net              — Borde: reverse-proxy, gateway, frontend, profile-web
+#   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta
+#   broker_net   (interna)— RabbitMQ + 9 microservicios de logica (sin gateway ni Redis)
+#   redis_net    (interna)— Redis + sus 3 clientes reales: gateway, auth, socket-gateway
+#   *_db_net     (interna)— Red aislada por cada par servicio <-> base de datos
+
+networks:
+  # Red de borde: conecta los servicios del perimetro. Unica red no interna;
+  # la exposicion al host ocurre unicamente via reverse-proxy (:80/:443).
+  edge_net:
+    driver: bridge
+
+  # Red del gateway: conecta el gateway con los 7 microservicios HTTP/WS que
+  # enruta. moderation y email NO estan aqui porque no reciben trafico del gateway.
+  gateway_net:
+    driver: bridge
+    internal: true
+
+  # Red del broker: conecta unicamente RabbitMQ y los 9 microservicios de logica
+  # que publican/consumen eventos AMQP. Ni gateway ni Redis pertenecen a esta red.
+  broker_net:
+    driver: bridge
+    internal: true
+
+  # Red de cache y seguridad en memoria: aisla Redis exclusivamente a sus 3
+  # clientes autorizados (gateway para rate limit/blacklist, auth para revocacion
+  # y socket-gateway para tickets/presencia/PubSub). Impide que los otros 7
+  # servicios accedan a Redis y mantiene a gateway aislado de moderation y email.
+  redis_net:
+    driver: bridge
+    internal: true
+
+  # --- Redes de datos aisladas (una por bounded context) ---
+
+  auth_db_net:
+    driver: bridge
+    internal: true
+
+  messages_db_net:
+    driver: bridge
+    internal: true
+
+  moderation_db_net:
+    driver: bridge
+    internal: true
+
+  network_db_net:
+    driver: bridge
+    internal: true
+
+  profile_data_net:
+    driver: bridge
+    internal: true
+
+  rating_db_net:
+    driver: bridge
+    internal: true
+
+  reputation_db_net:
+    driver: bridge
+    internal: true
+
+  email_data_net:
+    driver: bridge
+    internal: true

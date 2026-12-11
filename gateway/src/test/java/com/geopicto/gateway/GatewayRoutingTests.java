@@ -61,6 +61,9 @@ class GatewayRoutingTests {
         registry.add("SOCKET_GATEWAY_WS_URL", () -> backendWsUrl);
         registry.add("JWT_SECRET", () -> SECRET);
         registry.add("CORS_ALLOWED_ORIGINS", () -> ALLOWED_ORIGIN);
+        // El Rate Limiting y la blacklist se prueban aparte; aqui no hay Redis.
+        registry.add("RATE_LIMIT_ENABLED", () -> "false");
+        registry.add("TOKEN_BLACKLIST_ENABLED", () -> "false");
     }
 
     @AfterAll
@@ -103,6 +106,16 @@ class GatewayRoutingTests {
                 .expectStatus().isOk();
 
         assertThat(takeForwarded().getHeader("X-User-ID")).isNull();
+    }
+
+    @Test
+    void clientSuppliedInternalTokenIsDropped() throws InterruptedException {
+        client.get().uri("/api/messages/nearby?lat=0&lng=0&radius=100")
+                .header("X-Internal-Token", "forged-internal-token")
+                .exchange()
+                .expectStatus().isOk();
+
+        assertThat(takeForwarded().getHeader("X-Internal-Token")).isNull();
     }
 
     @Test
