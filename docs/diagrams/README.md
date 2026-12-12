@@ -26,3 +26,21 @@ Vistas actualizadas para la Entrega 3 incorporando los **5 escenarios de segurid
 | **Capas** | [`p3/Layered View P3.svg`](./p3/Layered%20View%20P3.svg) | **5 Tiers (`T1–T5`):** `T1` (`Edge / Reverse Proxy`) con relación **`Allowed to use below - 2`** hacia `T2` y `T3` (`/api/*`, `/api/ws`, sin acceso a `T4` ni `T5`), `T2` (`Presentation`), `T3` (`Connection` — pipeline `Header Sanitizer → Auth & Blacklist → Rate Limiter → Routing`, relación `Allowed to use below` hacia `T4` y conexión roja hacia `redis` en `T5`), `T4` (`Logic` con `Domain` sin dependencias salientes hacia `Infrastructure`) y `T5` (`Data & Messaging`). |
 | **Despliegue** | [`p3/Deployment View P3.svg`](./p3/Deployment%20View%20P3.svg) | Nodo externo `<<device>> Client Device` cruzando red no confiable (`HTTPS/WSS :443` y `HTTP :80 → 301`) hacia **25 contenedores** (`reverse-proxy` como único servicio con puertos expuestos `:80` y `:443`) y topología de **12 redes segmentadas (`11 internal: true`)**: `edge_net` (Perimeter Bridge Network), `gateway_net`, `broker_net` (solo RabbitMQ + 9 servicios), `redis_net` (solo Redis + `gateway`, `auth`, `socket-gateway`) y 8 redes aisladas de datos (`*_db_net` / `*_data_net`). |
 | **Descomposición** | [`p3/Decomposition View P3.svg`](./p3/Decomposition%20View%20P3.svg) | Descomposición estrictamente **funcional** en inglés con los 6 módulos de servicios de C&C orientados al usuario: `Auth`, `Messages`, `Network`, `Profile`, `Rating` y `Reputation`. |
+
+---
+
+## 3. Diagramas del Prototipo 4 ([`p4/`](./p4/))
+
+Vistas actualizadas para la Entrega 4 (*Performance & Scalability*, *Reliability* e *Interoperability*), preservando los 5 escenarios de seguridad de P3.
+
+| Vista | Archivo | Fuente editable | Novedades de Entrega 4 |
+| :--- | :--- | :--- | :--- |
+| **Despliegue** | [`p4/Deployment View P4.svg`](./p4/Deployment%20View%20P4.svg) | [`editables/deployment_view_p4.py`](./editables/deployment_view_p4.py) | **35 contenedores**: pool `gateway-1/2` balanceado por `reverse-proxy` (L7, `least_conn`), `consul` en `gateway_net`, clúster activo-activo de `auth`, `messages` y `network`, clúster `rabbitmq-1/2/3` + `rabbitmq-lb`, réplicas *Hot Spare* de `auth-db` y `messages-db` con replicación WAL, y `messages` conectado a `redis_net` (Cache-Aside). Se conservan las mismas 12 redes segmentadas. |
+
+> **⚠️ La Vista de Despliegue P4 se edita en el script, no en el SVG.** El SVG es un archivo generado: cualquier cambio hecho a mano se pierde la próxima vez que se regenere. Para cambiarla, edita las tablas `EDGE`, `SERVICE_ROWS` y `BROKER_NODES` de [`editables/deployment_view_p4.py`](./editables/deployment_view_p4.py) y ejecuta desde la raíz del repo:
+>
+> ```bash
+> python3 docs/diagrams/editables/deployment_view_p4.py
+> ```
+>
+> Solo requiere Python 3 (sin dependencias). Sube siempre juntos el script y el SVG regenerado.
