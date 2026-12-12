@@ -2,7 +2,7 @@
 #
 # Topologia de redes (Network Segmentation Pattern — Escenario 3):
 #
-#   edge_net              — Borde: reverse-proxy, gateway, frontend, profile-web
+#   edge_net              — Borde: reverse-proxy, gateway-1/2, frontend, profile-web
 #   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta
 #   broker_net   (interna)— RabbitMQ + 9 microservicios de logica (sin gateway ni Redis)
 #   redis_net    (interna)— Redis + sus 3 clientes reales: gateway, auth, socket-gateway
@@ -557,7 +557,12 @@ services:
   # Punto de entrada HTTP
   # ---------------------------------------------------------------------------
 
-  gateway:
+  # P4 - Load Balancer Pattern (P&S 1): el API Gateway corre en 2 replicas
+  # identicas y sin estado propio (rate limit y blacklist viven en Redis, asi
+  # que cualquier replica puede atender cualquier peticion). reverse-proxy las
+  # balancea con least_conn (nginx/conf.d/upstreams.conf).
+  # gateway-2 hereda toda la definicion de gateway-1 con el ancla YAML.
+  gateway-1: &gateway-service
     build: ./gateway
     environment:
       JWT_SECRET: *jwt-secret
@@ -609,10 +614,18 @@ services:
       start_period: 40s
       retries: 10
     networks:
-      - edge_net
-      - gateway_net
-      - redis_net
+      edge_net:
+        # Alias compartido por todas las replicas: los clientes internos que
+        # siguen usando http://gateway:8080 (profile-web en SSR) reciben las IP
+        # de todas las replicas por DNS de Docker y no hay que reescribirlos.
+        aliases:
+          - gateway
+      gateway_net: {}
+      redis_net: {}
     restart: unless-stopped
+
+  gateway-2:
+    <<: *gateway-service
 
   # ---------------------------------------------------------------------------
   # Frontends
@@ -631,7 +644,9 @@ services:
         EXPO_PUBLIC_USE_MOCK_DATA: ${EXPO_PUBLIC_USE_MOCK_DATA:-false}
     # Sin ports: solo se alcanza a traves de reverse-proxy (Escenario 2).
     depends_on:
-      gateway:
+      gateway-1:
+        condition: service_healthy
+      gateway-2:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1/ || exit 1"]
@@ -654,7 +669,9 @@ services:
       # Cookies de sesion Secure: el navegador solo las envia por HTTPS.
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
     depends_on:
-      gateway:
+      gateway-1:
+        condition: service_healthy
+      gateway-2:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/login > /dev/null || exit 1"]
@@ -684,7 +701,9 @@ services:
       # el contenedor usa un autofirmado temporal.
       - ./nginx/certs:/etc/nginx/certs:ro
     depends_on:
-      gateway:
+      gateway-1:
+        condition: service_healthy
+      gateway-2:
         condition: service_healthy
       frontend:
         condition: service_healthy
@@ -716,7 +735,7 @@ volumes:
 # =============================================================================
 #
 # Topologia (12 redes: 1 perimetral + 11 internal: true):
-#   edge_net              — Borde: reverse-proxy, gateway, frontend, profile-web
+#   edge_net              — Borde: reverse-proxy, gateway-1/2, frontend, profile-web
 #   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta
 #   broker_net   (interna)— RabbitMQ + 9 microservicios de logica (sin gateway ni Redis)
 #   redis_net    (interna)— Redis + sus 3 clientes reales: gateway, auth, socket-gateway

@@ -151,6 +151,17 @@ spring:
                 # Para que el frontend pueda leer los datos del Rate Limiting.
                 exposedHeaders: Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining
 
+    # P4 Load Balancer Pattern (P&S 1): Spring Cloud LoadBalancer resuelve las
+    # URIs lb://<servicio> de las rutas eligiendo una instancia en cada peticion
+    # (round-robin). La lista de instancias sale del Service Discovery (Consul).
+    loadbalancer:
+      cache:
+        # Cada cuanto se refresca la lista de instancias. El valor por defecto
+        # (35 s) seguiria enviando trafico a una replica caida mucho despues de
+        # que Consul la marque como critical; 5 s acota esa ventana.
+        ttl: 5s
+        capacity: 256
+
   # Redis compartido del gateway (Rate Limiting y Token Blacklist). Se usa la
   # base 1 para no mezclar claves con socket-gateway, que usa la base 0.
   data:

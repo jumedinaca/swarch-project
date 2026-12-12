@@ -46,6 +46,21 @@
             <artifactId>spring-boot-starter-actuator</artifactId>
         </dependency>
 
+        <!-- P4 Load Balancer Pattern (P&S 1): balanceo del lado del cliente para
+             las URIs lb://<servicio>. Elige una instancia sana entre las que
+             entrega el Service Discovery (Consul, P4 Rel 2) en cada peticion. -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-loadbalancer</artifactId>
+        </dependency>
+
+        <!-- Cache en memoria de la lista de instancias del LoadBalancer
+             (sin ella Spring usa una cache por defecto y avisa en el arranque). -->
+        <dependency>
+            <groupId>com.github.ben-manes.caffeine</groupId>
+            <artifactId>caffeine</artifactId>
+        </dependency>
+
         <!-- Redis compartido para Rate Limiting (Escenario 4) y Token Blacklist (Escenario 5) -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
