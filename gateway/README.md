@@ -10,6 +10,7 @@ El código se organiza así:
 - `src/main/resources/application.yml`: definición declarativa de rutas, CORS, el secreto JWT y el endpoint de salud.
 - `filter/JwtAuthGatewayFilterFactory`: filtro de ruta `JwtAuth` que exige `Authorization: Bearer <token>`, lo valida, agrega `X-User-ID: <sub>` y conserva `Authorization` para que `messages`, `network` y `profile` vuelvan a verificar el JWT. Sus errores se responden como JSON `{"message": "..."}`.
 - `filter/StripUserIdGlobalFilter`: elimina en todas las rutas cualquier `X-User-ID` enviado por el cliente, para que solo `JwtAuth` pueda ponerlo.
+- `discovery/`: lista de instancias del LoadBalancer para `lb://`. Si Consul no responde, conserva las últimas instancias conocidas.
 - `security/JwtService`: verificación de firma HS256 y de los claims `exp`, `iss` (debe ser `JWT_ISSUER`) y `sub` (que debe ser un UUID). Si `JWT_SECRET` falta o tiene menos de 32 bytes, la aplicación no arranca.
 
 ## Rutas configuradas
@@ -39,14 +40,15 @@ Copia `.example.env` a `.env` y ajusta:
 | --- | --- | --- | --- |
 | `JWT_SECRET` | Sí | Sin valor | Secreto HS256 compartido con el microservicio de autenticación. Mínimo 32 bytes; sin él la aplicación no arranca. |
 | `JWT_ISSUER` | No | `geopicto-auth` | Valor exigido en el claim `iss`. Debe coincidir con el del servicio de autenticación. |
-| `AUTH_SERVICE_URL` | No | `http://localhost:8101` | URL interna del microservicio de autenticación. |
-| `MESSAGES_SERVICE_URL` | No | `http://localhost:8100` | URL interna del microservicio de mensajes. |
-| `NETWORK_SERVICE_URL` | No | `http://localhost:8001` | URL interna del microservicio de red social. |
-| `PROFILE_SERVICE_URL` | No | `http://localhost:8300` | URL interna del microservicio de perfiles. |
-| `RATING_SERVICE_URL` | No | `http://localhost:8102` | URL interna del microservicio de calificaciones. |
-| `REPUTATION_SERVICE_URL` | No | `http://localhost:8600` | URL interna del microservicio de reputación. |
-| `SOCKET_GATEWAY_HTTP_URL` | No | `http://localhost:8700` | URL interna para emitir tickets de WebSocket. |
-| `SOCKET_GATEWAY_WS_URL` | No | `ws://localhost:8700` | URL interna del WebSocket. |
+| `AUTH_SERVICE_URL` | No | `lb://auth` | URL interna del microservicio de autenticación. |
+| `MESSAGES_SERVICE_URL` | No | `lb://messages` | URL interna del microservicio de mensajes. |
+| `NETWORK_SERVICE_URL` | No | `lb://network` | URL interna del microservicio de red social. |
+| `PROFILE_SERVICE_URL` | No | `lb://profile` | URL interna del microservicio de perfiles. |
+| `RATING_SERVICE_URL` | No | `lb://rating` | URL interna del microservicio de calificaciones. |
+| `REPUTATION_SERVICE_URL` | No | `lb://reputation` | URL interna del microservicio de reputación. |
+| `SOCKET_GATEWAY_HTTP_URL` | No | `lb://socket-gateway` | URL interna para emitir tickets de WebSocket. |
+| `SOCKET_GATEWAY_WS_URL` | No | `lb:ws://socket-gateway` | URL interna del WebSocket. |
+| `CONSUL_HOST` / `CONSUL_PORT` | No | `localhost` / `8500` | Consul, de donde salen las instancias de cada `lb://<servicio>`. |
 | `CORS_ALLOWED_ORIGINS` | No | `http://localhost:8081,http://localhost:8082` | Orígenes del frontend autorizados, separados por comas. |
 
 ## Ejecución local
@@ -55,7 +57,7 @@ Copia `.example.env` a `.env` y ajusta:
 JWT_SECRET=$(openssl rand -base64 48) mvn spring-boot:run
 ```
 
-El gateway queda publicado en `http://localhost:8080` y apunta por defecto a los puertos publicados de cada servicio (`8100` para mensajes).
+El gateway queda publicado en `http://localhost:8080`. Por defecto resuelve cada servicio en Consul (`lb://<servicio>`); para correrlo sin Consul, define las variables `*_URL` con las direcciones de `.example.env` (por ejemplo `MESSAGES_SERVICE_URL=http://localhost:8100`).
 
 ## Pruebas
 

@@ -54,6 +54,13 @@
             <artifactId>spring-cloud-starter-loadbalancer</artifactId>
         </dependency>
 
+        <!-- P4 Service Discovery Pattern (Rel 2): obtiene de Consul las instancias
+             sanas de cada lb://<servicio>. -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-consul-discovery</artifactId>
+        </dependency>
+
         <!-- Cache en memoria de la lista de instancias del LoadBalancer
              (sin ella Spring usa una cache por defecto y avisa en el arranque). -->
         <dependency>
