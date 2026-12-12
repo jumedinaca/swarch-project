@@ -27,7 +27,8 @@ RUN mix compile && \
 # ==========================================
 FROM alpine:3.21.3
 
-RUN apk add --no-cache libstdc++ openssl ncurses-libs wget && \
+# curl: registro en Consul (scripts/consul-register.sh)
+RUN apk add --no-cache curl libstdc++ openssl ncurses-libs wget && \
     addgroup -S appgroup && adduser -S appuser -G appgroup
 
 WORKDIR /app

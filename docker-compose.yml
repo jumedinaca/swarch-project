@@ -2,8 +2,8 @@
 #
 # Topologia de redes (Network Segmentation Pattern — Escenario 3):
 #
-#   edge_net              — Borde: reverse-proxy, gateway, frontend, profile-web
-#   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta
+#   edge_net              — Borde: reverse-proxy, gateway-1/2, frontend, profile-web
+#   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta + Consul
 #   broker_net   (interna)— RabbitMQ + 9 microservicios de logica (sin gateway ni Redis)
 #   redis_net    (interna)— Redis + sus 3 clientes reales: gateway, auth, socket-gateway
 #   *_db_net     (interna)— Red aislada por cada par servicio <-> base de datos
@@ -46,6 +46,25 @@ x-internal-token: &internal-token ${INTERNAL_TOKEN:-dev-internal-token}
 # que expira aunque se haya hecho logout.
 x-token-blacklist-enabled: &token-blacklist-enabled ${TOKEN_BLACKLIST_ENABLED:-true}
 
+# P4 - Service Discovery Pattern (Rel 2): auto-registro en Consul. Lo usan los 7
+# servicios que enruta el gateway. Cada contenedor se registra con su propio
+# hostname, asi que una replica nueva (<<: *auth-service) o "--scale auth=2"
+# aparece en el catalogo sin configuracion adicional.
+#
+# Al definir "entrypoint", Compose descarta el CMD de la imagen; por eso cada
+# servicio repite en "command" el CMD de su Dockerfile.
+x-consul-registration: &consul-registration
+  init: true # recoge procesos zombi y entrega las senales al script
+  entrypoint: ["/bin/sh", "/opt/consul-register.sh"]
+  volumes:
+    - ./scripts/consul-register.sh:/opt/consul-register.sh:ro
+  # Drenado (7 s) + apagado de la app (hasta 15 s).
+  stop_grace_period: 30s
+
+x-consul-env: &consul-env
+  CONSUL_HTTP_ADDR: http://consul:8500
+  SERVICE_PORT: "8080"
+
 services:
   # ---------------------------------------------------------------------------
   # Infraestructura compartida
@@ -75,6 +94,31 @@ services:
       retries: 10
     networks:
       - redis_net
+    restart: unless-stopped
+
+  # P4 - Service Discovery Pattern (Rel 2): registro de servicios. Los 7
+  # servicios enrutados se registran aqui (scripts/consul-register.sh) y el
+  # gateway consulta las instancias sanas para resolver lb://<servicio>.
+  # Sin ports ni UI y solo en gateway_net (S2 y S3). Un solo nodo: ver
+  # limitaciones en docs/prototypes/p4/rel-2-service-discovery.md.
+  consul:
+    image: hashicorp/consul:1.20
+    command: agent -server -bootstrap-expect=1 -node=consul -client=0.0.0.0 -ui=false -log-level=warn
+    environment:
+      CONSUL_LOCAL_CONFIG: '{"disable_update_check": true}'
+    # El catalogo es efimero a proposito: si Consul se reinicia, las instancias
+    # se vuelven a registrar solas en segundos.
+    tmpfs:
+      - /consul/data
+    healthcheck:
+      # El lider elegido se devuelve como "ip:puerto"; sin lider devuelve "".
+      test: ["CMD-SHELL", "curl -sf http://127.0.0.1:8500/v1/status/leader | grep -q :"]
+      interval: 5s
+      timeout: 3s
+      start_period: 10s
+      retries: 10
+    networks:
+      - gateway_net
     restart: unless-stopped
 
   # Almacenamiento S3 compatible de los avatares. El bucket es privado: los
@@ -255,9 +299,13 @@ services:
   # Servicios de dominio
   # ---------------------------------------------------------------------------
 
-  auth:
+  auth: &auth-service
+    <<: *consul-registration
     build: ./services/auth
+    command: ["sh", "-c", "uv run alembic upgrade head && uv run uvicorn app.main:create_app --factory --host 0.0.0.0 --port $${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
     environment:
+      <<: *consul-env
+      SERVICE_NAME: auth
       DATABASE_URL: postgresql://postgres:postgres@auth-db:5432/auth
       PORT: "8080"
       # Mismo secreto y emisor que el gateway: auth firma los tokens que el
@@ -275,6 +323,8 @@ services:
       TOKEN_BLACKLIST_ENABLED: *token-blacklist-enabled
       TOKEN_BLACKLIST_PREFIX: ${TOKEN_BLACKLIST_PREFIX:-auth:revoked:}
     depends_on:
+      consul:
+        condition: service_healthy
       auth-db:
         condition: service_healthy
       rabbitmq:
@@ -294,9 +344,13 @@ services:
       - auth_db_net
     restart: unless-stopped
 
-  messages:
+  messages: &messages-service
+    <<: *consul-registration
     build: ./services/messages
+    command: ["/app/messages"]
     environment:
+      <<: *consul-env
+      SERVICE_NAME: messages
       DATABASE_URL: postgres://postgres:postgres@messages-db:5432/messages?sslmode=disable
       PORT: "8080"
       # El servicio valida el JWT por su cuenta; el gateway reenvia Authorization.
@@ -309,6 +363,8 @@ services:
       MODERATION_TIMEOUT_SECONDS: "5"
       PENDING_SWEEP_INTERVAL_SECONDS: "1"
     depends_on:
+      consul:
+        condition: service_healthy
       messages-db:
         condition: service_healthy
       rabbitmq:
@@ -355,9 +411,13 @@ services:
       - moderation_db_net
     restart: unless-stopped
 
-  network:
+  network: &network-service
+    <<: *consul-registration
     build: ./services/network
+    command: ["uv", "run", "python", "-m", "app.main"]
     environment:
+      <<: *consul-env
+      SERVICE_NAME: network
       APP_NAME: network
       PORT: "8080"
       APP_ENV: production
@@ -373,6 +433,8 @@ services:
       # Vacio a proposito: el gateway agrega las cabeceras CORS.
       CORS_ORIGINS: ""
     depends_on:
+      consul:
+        condition: service_healthy
       network-db:
         condition: service_healthy
       rabbitmq:
@@ -389,9 +451,13 @@ services:
       - network_db_net
     restart: unless-stopped
 
-  profile:
+  profile: &profile-service
+    <<: *consul-registration
     build: ./services/profile
+    command: ["sh", "-c", "uv run --no-dev alembic upgrade head && uv run --no-dev uvicorn app.main:create_app --factory --host 0.0.0.0 --port $${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
     environment:
+      <<: *consul-env
+      SERVICE_NAME: profile
       DATABASE_URL: postgresql://postgres:postgres@profile-db:5432/profile
       PORT: "8080"
       # El servicio valida el JWT por su cuenta; el gateway reenvia Authorization.
@@ -412,6 +478,8 @@ services:
       # Vacio a proposito: el gateway agrega las cabeceras CORS.
       CORS_ORIGINS: ""
     depends_on:
+      consul:
+        condition: service_healthy
       profile-db:
         condition: service_healthy
       minio:
@@ -430,14 +498,20 @@ services:
       - profile_data_net
     restart: unless-stopped
 
-  rating:
+  rating: &rating-service
+    <<: *consul-registration
     build: ./services/rating
+    command: ["rating"]
     environment:
+      <<: *consul-env
+      SERVICE_NAME: rating
       PORT: "8080"
       DATABASE_URL: postgres://postgres:postgres@rating-db:5432/rating?sslmode=disable
       RABBITMQ_URL: *rabbitmq-url
       RABBITMQ_EXCHANGE: *rabbitmq-exchange
     depends_on:
+      consul:
+        condition: service_healthy
       rating-db:
         condition: service_healthy
       rabbitmq:
@@ -454,14 +528,20 @@ services:
       - rating_db_net
     restart: unless-stopped
 
-  reputation:
+  reputation: &reputation-service
+    <<: *consul-registration
     build: ./services/reputation
+    command: ["air", "-c", ".air.toml"]
     environment:
+      <<: *consul-env
+      SERVICE_NAME: reputation
       PORT: "8080"
       DATABASE_URL: postgres://postgres:postgres@reputation-db:5432/reputation?sslmode=disable
       RABBITMQ_URL: *rabbitmq-url
       RABBITMQ_EXCHANGE: *rabbitmq-exchange
     depends_on:
+      consul:
+        condition: service_healthy
       reputation-db:
         condition: service_healthy
       rabbitmq:
@@ -478,8 +558,13 @@ services:
       - reputation_db_net
     restart: unless-stopped
 
-  socket-gateway:
+  socket-gateway: &socket-gateway-service
+    <<: *consul-registration
     build: ./services/realtime
+    # Si el cliente no envia Origin, el gateway pone el de la instancia elegida
+    # por lb:ws:// (http://<hostname>:8080): se agrega a los origenes permitidos,
+    # igual que ya lo esta http://socket-gateway:8080.
+    command: ["sh", "-c", "WS_ALLOWED_ORIGINS=\"$$WS_ALLOWED_ORIGINS,http://$$(hostname):8080\" exec /app/bin/realtime start"]
     networks:
       gateway_net:
         aliases:
@@ -494,6 +579,8 @@ services:
           - realtime
           - socket-gateway
     environment:
+      <<: *consul-env
+      SERVICE_NAME: socket-gateway
       PORT: "8080"
       REDIS_URL: redis://redis:6379/0
       RABBITMQ_URL: *rabbitmq-url
@@ -506,6 +593,8 @@ services:
       APP_ENV: production
       CORS_ORIGINS: ""
     depends_on:
+      consul:
+        condition: service_healthy
       redis:
         condition: service_healthy
       rabbitmq:
@@ -557,19 +646,19 @@ services:
   # Punto de entrada HTTP
   # ---------------------------------------------------------------------------
 
-  gateway:
+  # P4 - Load Balancer Pattern (P&S 1): el API Gateway corre en 2 replicas
+  # identicas y sin estado propio (rate limit y blacklist viven en Redis, asi
+  # que cualquier replica puede atender cualquier peticion). reverse-proxy las
+  # balancea con least_conn (nginx/conf.d/upstreams.conf).
+  # gateway-2 hereda toda la definicion de gateway-1 con el ancla YAML.
+  gateway-1: &gateway-service
     build: ./gateway
     environment:
       JWT_SECRET: *jwt-secret
       JWT_ISSUER: *jwt-issuer
-      MESSAGES_SERVICE_URL: http://messages:8080
-      AUTH_SERVICE_URL: http://auth:8080
-      NETWORK_SERVICE_URL: http://network:8080
-      PROFILE_SERVICE_URL: http://profile:8080
-      RATING_SERVICE_URL: http://rating:8080
-      REPUTATION_SERVICE_URL: http://reputation:8080
-      SOCKET_GATEWAY_HTTP_URL: http://socket-gateway:8080
-      SOCKET_GATEWAY_WS_URL: ws://socket-gateway:8080
+      # Service Discovery (P4 Rel 2): las rutas resuelven lb://<servicio> contra
+      # Consul. Definir aqui AUTH_SERVICE_URL, etc. volveria a fijar la URL.
+      CONSUL_HOST: consul
       # Origenes HTTPS servidos por el reverse proxy. Aunque la SPA y /api
       # comparten origen, el gateway recibe http:// del proxy y trata como CORS
       # las peticiones con Origin https://, por eso deben estar aqui.
@@ -586,6 +675,8 @@ services:
       TOKEN_BLACKLIST_PREFIX: ${TOKEN_BLACKLIST_PREFIX:-auth:revoked:}
     # Sin ports: solo se alcanza a traves de reverse-proxy (Escenario 2).
     depends_on:
+      consul:
+        condition: service_healthy
       redis:
         condition: service_healthy
       auth:
@@ -609,10 +700,18 @@ services:
       start_period: 40s
       retries: 10
     networks:
-      - edge_net
-      - gateway_net
-      - redis_net
+      edge_net:
+        # Alias compartido por todas las replicas: los clientes internos que
+        # siguen usando http://gateway:8080 (profile-web en SSR) reciben las IP
+        # de todas las replicas por DNS de Docker y no hay que reescribirlos.
+        aliases:
+          - gateway
+      gateway_net: {}
+      redis_net: {}
     restart: unless-stopped
+
+  gateway-2:
+    <<: *gateway-service
 
   # ---------------------------------------------------------------------------
   # Frontends
@@ -631,7 +730,9 @@ services:
         EXPO_PUBLIC_USE_MOCK_DATA: ${EXPO_PUBLIC_USE_MOCK_DATA:-false}
     # Sin ports: solo se alcanza a traves de reverse-proxy (Escenario 2).
     depends_on:
-      gateway:
+      gateway-1:
+        condition: service_healthy
+      gateway-2:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget --no-verbose --tries=1 --spider http://127.0.0.1/ || exit 1"]
@@ -654,7 +755,9 @@ services:
       # Cookies de sesion Secure: el navegador solo las envia por HTTPS.
       COOKIE_SECURE: ${COOKIE_SECURE:-true}
     depends_on:
-      gateway:
+      gateway-1:
+        condition: service_healthy
+      gateway-2:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:3000/login > /dev/null || exit 1"]
@@ -684,7 +787,9 @@ services:
       # el contenedor usa un autofirmado temporal.
       - ./nginx/certs:/etc/nginx/certs:ro
     depends_on:
-      gateway:
+      gateway-1:
+        condition: service_healthy
+      gateway-2:
         condition: service_healthy
       frontend:
         condition: service_healthy
@@ -716,8 +821,8 @@ volumes:
 # =============================================================================
 #
 # Topologia (12 redes: 1 perimetral + 11 internal: true):
-#   edge_net              — Borde: reverse-proxy, gateway, frontend, profile-web
-#   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta
+#   edge_net              — Borde: reverse-proxy, gateway-1/2, frontend, profile-web
+#   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta + Consul
 #   broker_net   (interna)— RabbitMQ + 9 microservicios de logica (sin gateway ni Redis)
 #   redis_net    (interna)— Redis + sus 3 clientes reales: gateway, auth, socket-gateway
 #   *_db_net     (interna)— Red aislada por cada par servicio <-> base de datos
@@ -729,7 +834,8 @@ networks:
     driver: bridge
 
   # Red del gateway: conecta el gateway con los 7 microservicios HTTP/WS que
-  # enruta. moderation y email NO estan aqui porque no reciben trafico del gateway.
+  # enruta y con Consul (registro de servicios). moderation y email NO estan aqui
+  # porque no reciben trafico del gateway.
   gateway_net:
     driver: bridge
     internal: true

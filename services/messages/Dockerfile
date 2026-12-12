@@ -31,7 +31,8 @@ FROM alpine:3.22 AS production
 
 WORKDIR /app
 
-RUN apk add --no-cache ca-certificates tzdata \
+# curl: registro en Consul (scripts/consul-register.sh)
+RUN apk add --no-cache ca-certificates curl tzdata \
     && addgroup -S app \
     && adduser -S -G app -u 1000 app
 
