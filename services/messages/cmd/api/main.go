@@ -16,6 +16,7 @@ import (
 	"messages/internal/cache"
 	"messages/internal/config"
 	"messages/internal/handler"
+	"messages/internal/interop"
 	"messages/internal/messaging"
 	"messages/internal/middleware"
 	"messages/internal/repository"
@@ -185,6 +186,16 @@ func main() {
 
 	// nearby es pública, igual que en el gateway.
 	mux.HandleFunc("GET /messages/nearby", messageHandler.GetNearbyMessages)
+
+	// Interoperability Adapter / Anti-Corruption Layer: ingesta de eventos
+	// externos CloudEvents v1.0 + GeoJSON Feature. La deduplicación por
+	// source + id usa Redis DB 2 si Cache-Aside está habilitado.
+	var idempotencyStore interop.IdempotencyStore
+	if redisClient != nil {
+		idempotencyStore = redisClient
+	}
+	interopHandler := handler.NewInteropHandler(messageService, idempotencyStore)
+	mux.Handle("POST /interop/events", requireJWT(http.HandlerFunc(interopHandler.IngestEvent)))
 
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, r *http.Request) {
 		status := "ok"

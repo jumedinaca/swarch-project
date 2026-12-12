@@ -59,6 +59,20 @@ spring:
                 - StripPrefix=1
                 - JwtAuth
 
+            # Interoperabilidad (P4): ingesta de eventos externos CloudEvents v1.0
+            # + GeoJSON Feature. /api/interop/events -> /interop/events en messages.
+            # Exige JWT y aplica un limite propio por usuario (RateLimit va despues
+            # de JwtAuth para identificar al usuario).
+            - id: interop-events
+              uri: ${MESSAGES_SERVICE_URL:http://localhost:8100}
+              predicates:
+                - Path=/api/interop/events
+                - Method=POST
+              filters:
+                - StripPrefix=1
+                - JwtAuth
+                - RateLimit=interop-write
+
             # Servicio de red social (amigos y solicitudes): solo expone GraphQL.
             # /api/network/graphql -> /graphql. Exige JWT.
             - id: network-graphql
@@ -187,6 +201,12 @@ rate-limit:
       capacity: ${RATE_LIMIT_MESSAGE_CAPACITY:10}
       refill-tokens: ${RATE_LIMIT_MESSAGE_REFILL:20}
       refill-period: ${RATE_LIMIT_MESSAGE_PERIOD:1m}
+    # Moderado, por usuario: eventos externos de interoperabilidad (P4).
+    interop-write:
+      key: user
+      capacity: ${RATE_LIMIT_INTEROP_CAPACITY:30}
+      refill-tokens: ${RATE_LIMIT_INTEROP_REFILL:60}
+      refill-period: ${RATE_LIMIT_INTEROP_PERIOD:1m}
     # Moderado, por usuario: likes / dislikes.
     rating-write:
       key: user

@@ -8,6 +8,7 @@ import (
 	"github.com/google/uuid"
 
 	"messages/internal/domain"
+	"messages/internal/interop"
 	"messages/internal/middleware"
 	"messages/internal/schema"
 	"messages/internal/service"
@@ -145,6 +146,16 @@ func (h *MessageHandler) GetNearbyMessages(
 ) {
 	query := r.URL.Query()
 
+	// Negociación de contenido (Interoperability Adapter): GeoJSON RFC 7946
+	// con ?format=geojson o Accept: application/geo+json; JSON propietario
+	// en cualquier otro caso.
+	wantsGeoJSON, errFormat := interop.WantsGeoJSON(r)
+	w.Header().Add("Vary", "Accept")
+	if errFormat != nil {
+		http.Error(w, errFormat.Error(), http.StatusBadRequest)
+		return
+	}
+
 	latitude, errLat := strconv.ParseFloat(query.Get("lat"), 64)
 	longitude, errLng := strconv.ParseFloat(query.Get("lng"), 64)
 	radius, errRadius := strconv.ParseFloat(query.Get("radius"), 64)
@@ -196,11 +207,18 @@ func (h *MessageHandler) GetNearbyMessages(
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
 	if cacheStatus != "" {
 		w.Header().Set("X-Cache", cacheStatus)
 	}
 
+	if wantsGeoJSON {
+		w.Header().Set("Content-Type", interop.MediaTypeGeoJSON)
+		w.WriteHeader(http.StatusOK)
+		json.NewEncoder(w).Encode(interop.ToFeatureCollection(messages))
+		return
+	}
+
+	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(http.StatusOK)
 
 	json.NewEncoder(w).Encode(messages)

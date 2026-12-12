@@ -461,3 +461,28 @@ func readReply(r *bufio.Reader) (any, error) {
 		return nil, fmt.Errorf("unexpected RESP prefix %q", prefix)
 	}
 }
+
+// --- Operaciones usadas por el adaptador de interoperabilidad (Persona 7) ---
+
+// SetNX guarda la clave solo si no existe (SET key value NX EX ttl).
+// Devuelve true si la clave se creó y false si ya existía.
+func (r *RedisClient) SetNX(ctx context.Context, key string, value []byte, ttl time.Duration) (bool, error) {
+	seconds := int(ttl.Seconds())
+	if seconds < 1 {
+		seconds = 1
+	}
+	_, err := r.do(ctx, false, "SET", key, string(value), "NX", "EX", strconv.Itoa(seconds))
+	if errors.Is(err, ErrNil) {
+		return false, nil
+	}
+	if err != nil {
+		return false, err
+	}
+	return true, nil
+}
+
+// Del elimina una clave; no falla si no existe.
+func (r *RedisClient) Del(ctx context.Context, key string) error {
+	_, err := r.do(ctx, true, "DEL", key)
+	return err
+}
