@@ -65,6 +65,13 @@ x-consul-env: &consul-env
   CONSUL_HTTP_ADDR: http://consul:8500
   SERVICE_PORT: "8080"
 
+# P4 - Replication Pattern (Rel 1): credenciales del rol de minimo privilegio
+# (REPLICATION LOGIN, sin SUPERUSER) empleado por las replicas Hot Spare de
+# auth-db y messages-db dentro de sus redes aisladas *_db_net (internal: true).
+x-db-replication-env: &db-replication-env
+  REPLICATION_USER: ${POSTGRES_REPLICATION_USER:-replicator}
+  REPLICATION_PASSWORD: ${POSTGRES_REPLICATION_PASSWORD:-geopicto-repl-secret}
+
 services:
   # ---------------------------------------------------------------------------
   # Infraestructura compartida
@@ -159,35 +166,143 @@ services:
   # Bases de datos
   # ---------------------------------------------------------------------------
 
-  auth-db:
+  # P4 - Replication Pattern (Rel 1): pares Primario -> Hot Spare (PostgreSQL 18
+  # Streaming Replication) para las dos bases de datos criticas (auth y messages).
+  # Los primarios conservan los aliases DNS auth-db y messages-db dentro de sus
+  # redes *_db_net (internal: true) para compatibilidad transparente con los
+  # servicios existentes.
+
+  auth-db-primary:
     image: postgres:18-alpine
+    entrypoint: ["/bin/sh", "/usr/local/bin/primary-entrypoint.sh"]
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - hot_standby=on
+      - -c
+      - wal_keep_size=64MB
+      - -c
+      - hot_standby_feedback=on
+      - -c
+      - wal_log_hints=on
     environment:
+      <<: *db-replication-env
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: auth
+      REPLICATION_SLOT: auth_replica_slot
     volumes:
       - auth_data:/var/lib/postgresql
+      - ./scripts/db-replication/primary-entrypoint.sh:/usr/local/bin/primary-entrypoint.sh:ro
+      - ./scripts/db-replication/00-init-replication.sh:/docker-entrypoint-initdb.d/00-init-replication.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d auth"]
       interval: 5s
       timeout: 5s
       retries: 10
     networks:
+      auth_db_net:
+        aliases:
+          - auth-db
+    restart: unless-stopped
+
+  auth-db-replica:
+    image: postgres:18-alpine
+    entrypoint: ["/bin/sh", "/usr/local/bin/replica-entrypoint.sh"]
+    environment:
+      <<: *db-replication-env
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: auth
+      PRIMARY_HOST: auth-db-primary
+      PRIMARY_PORT: "5432"
+      REPLICATION_SLOT: auth_replica_slot
+      REPLICA_NAME: auth-db-replica
+    volumes:
+      - auth_replica_data:/var/lib/postgresql
+      - ./scripts/db-replication/replica-entrypoint.sh:/usr/local/bin/replica-entrypoint.sh:ro
+    depends_on:
+      auth-db-primary:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d auth && PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -U postgres -d auth -tAc 'SELECT pg_is_in_recovery()' | grep -qx t"]
+      interval: 5s
+      timeout: 5s
+      start_period: 20s
+      retries: 10
+    networks:
       - auth_db_net
     restart: unless-stopped
 
-  messages-db:
+  messages-db-primary:
     image: postgis/postgis:18-3.6
+    entrypoint: ["/bin/sh", "/usr/local/bin/primary-entrypoint.sh"]
+    command:
+      - postgres
+      - -c
+      - wal_level=replica
+      - -c
+      - max_wal_senders=10
+      - -c
+      - max_replication_slots=10
+      - -c
+      - hot_standby=on
+      - -c
+      - wal_keep_size=64MB
+      - -c
+      - hot_standby_feedback=on
+      - -c
+      - wal_log_hints=on
     environment:
+      <<: *db-replication-env
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
       POSTGRES_DB: messages
+      REPLICATION_SLOT: messages_replica_slot
     volumes:
       - messages_data:/var/lib/postgresql
+      - ./scripts/db-replication/primary-entrypoint.sh:/usr/local/bin/primary-entrypoint.sh:ro
+      - ./scripts/db-replication/00-init-replication.sh:/docker-entrypoint-initdb.d/00-init-replication.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d messages"]
       interval: 5s
       timeout: 5s
+      retries: 10
+    networks:
+      messages_db_net:
+        aliases:
+          - messages-db
+    restart: unless-stopped
+
+  messages-db-replica:
+    image: postgis/postgis:18-3.6
+    entrypoint: ["/bin/sh", "/usr/local/bin/replica-entrypoint.sh"]
+    environment:
+      <<: *db-replication-env
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: messages
+      PRIMARY_HOST: messages-db-primary
+      PRIMARY_PORT: "5432"
+      REPLICATION_SLOT: messages_replica_slot
+      REPLICA_NAME: messages-db-replica
+    volumes:
+      - messages_replica_data:/var/lib/postgresql
+      - ./scripts/db-replication/replica-entrypoint.sh:/usr/local/bin/replica-entrypoint.sh:ro
+    depends_on:
+      messages-db-primary:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d messages && PGPASSWORD=\"$$POSTGRES_PASSWORD\" psql -U postgres -d messages -tAc 'SELECT pg_is_in_recovery()' | grep -qx t"]
+      interval: 5s
+      timeout: 5s
+      start_period: 30s
       retries: 10
     networks:
       - messages_db_net
@@ -325,7 +440,7 @@ services:
     depends_on:
       consul:
         condition: service_healthy
-      auth-db:
+      auth-db-primary:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
@@ -365,7 +480,7 @@ services:
     depends_on:
       consul:
         condition: service_healthy
-      messages-db:
+      messages-db-primary:
         condition: service_healthy
       rabbitmq:
         condition: service_healthy
@@ -807,8 +922,10 @@ services:
 
 volumes:
   auth_data:
+  auth_replica_data:
   email_data:
   messages_data:
+  messages_replica_data:
   moderation_data:
   network_data:
   profile_data:
