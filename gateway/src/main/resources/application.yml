@@ -8,14 +8,21 @@ spring:
     gateway:
       server:
         webflux:
+          httpclient:
+            # Conectar a una replica recien caida falla en 2 s y no en 45 s
+            # (valor por defecto). Todos los servicios estan en la red interna.
+            connect-timeout: 2000
           # Las rutas se evaluan en orden; la primera cuyos predicates calcen gana.
           # Por eso "messages-nearby" (publica) va antes que "messages-protected"
           # (exige JWT), que matchea el resto de /api/messages/**.
+          #
+          # P4 Service Discovery (Rel 2): cada uri es lb://<nombre en Consul>. Las
+          # variables *_URL permiten fijar una URL para correr sin Consul.
           routes:
             # Login y registro: Rate Limiting estricto por IP contra fuerza bruta
             # y creacion masiva de cuentas. Va antes de "auth-service".
             - id: auth-credentials
-              uri: ${AUTH_SERVICE_URL:http://localhost:8101}
+              uri: ${AUTH_SERVICE_URL:lb://auth}
               predicates:
                 - Path=/api/auth/login, /api/auth/register
                 - Method=POST
@@ -24,14 +31,14 @@ spring:
                 - StripPrefix=1
 
             - id: auth-service
-              uri: ${AUTH_SERVICE_URL:http://localhost:8101}
+              uri: ${AUTH_SERVICE_URL:lb://auth}
               predicates:
                 - Path=/api/auth/**
               filters:
                 - StripPrefix=1
 
             - id: messages-nearby
-              uri: ${MESSAGES_SERVICE_URL:http://localhost:8100}
+              uri: ${MESSAGES_SERVICE_URL:lb://messages}
               predicates:
                 - Path=/api/messages/nearby
                 - Method=GET
@@ -42,7 +49,7 @@ spring:
             # Publicar mensaje: escritura + evento en RabbitMQ + moderacion.
             # Limite moderado por usuario (RateLimit va despues de JwtAuth).
             - id: messages-create
-              uri: ${MESSAGES_SERVICE_URL:http://localhost:8100}
+              uri: ${MESSAGES_SERVICE_URL:lb://messages}
               predicates:
                 - Path=/api/messages
                 - Method=POST
@@ -52,7 +59,7 @@ spring:
                 - RateLimit=message-write
 
             - id: messages-protected
-              uri: ${MESSAGES_SERVICE_URL:http://localhost:8100}
+              uri: ${MESSAGES_SERVICE_URL:lb://messages}
               predicates:
                 - Path=/api/messages/**
               filters:
@@ -64,7 +71,7 @@ spring:
             # Exige JWT y aplica un limite propio por usuario (RateLimit va despues
             # de JwtAuth para identificar al usuario).
             - id: interop-events
-              uri: ${MESSAGES_SERVICE_URL:http://localhost:8100}
+              uri: ${MESSAGES_SERVICE_URL:lb://messages}
               predicates:
                 - Path=/api/interop/events
                 - Method=POST
@@ -76,7 +83,7 @@ spring:
             # Servicio de red social (amigos y solicitudes): solo expone GraphQL.
             # /api/network/graphql -> /graphql. Exige JWT.
             - id: network-graphql
-              uri: ${NETWORK_SERVICE_URL:http://localhost:8001}
+              uri: ${NETWORK_SERVICE_URL:lb://network}
               predicates:
                 - Path=/api/network/graphql
               filters:
@@ -86,7 +93,7 @@ spring:
             # Avatares: publicos porque las etiquetas <img> no envian el JWT.
             # Va antes de "profiles-protected", que matchea el resto de /api/profiles/**.
             - id: profiles-avatars
-              uri: ${PROFILE_SERVICE_URL:http://localhost:8300}
+              uri: ${PROFILE_SERVICE_URL:lb://profile}
               predicates:
                 - Path=/api/profiles/avatars/**
                 - Method=GET
@@ -94,7 +101,7 @@ spring:
                 - StripPrefix=1
 
             - id: profiles-protected
-              uri: ${PROFILE_SERVICE_URL:http://localhost:8300}
+              uri: ${PROFILE_SERVICE_URL:lb://profile}
               predicates:
                 - Path=/api/profiles/**
               filters:
@@ -104,7 +111,7 @@ spring:
             # Calificar / quitar calificacion: limite moderado por usuario.
             # (POST /api/ratings/messages/batch es una lectura y no se limita.)
             - id: rating-write
-              uri: ${RATING_SERVICE_URL:http://localhost:8102}
+              uri: ${RATING_SERVICE_URL:lb://rating}
               predicates:
                 - Path=/api/ratings/messages/*
                 - Method=PUT, DELETE
@@ -116,7 +123,7 @@ spring:
             # Servicio de calificaciones (likes/dislikes sobre mensajes).
             # /api/ratings/** -> /ratings/**. Exige JWT.
             - id: rating-service
-              uri: ${RATING_SERVICE_URL:http://localhost:8102}
+              uri: ${RATING_SERVICE_URL:lb://rating}
               predicates:
                 - Path=/api/ratings/**
               filters:
@@ -126,7 +133,7 @@ spring:
             # Servicio de reputacion y niveles de explorador.
             # /api/reputation/** -> /reputation/**. Exige JWT.
             - id: reputation-service
-              uri: ${REPUTATION_SERVICE_URL:http://localhost:8600}
+              uri: ${REPUTATION_SERVICE_URL:lb://reputation}
               predicates:
                 - Path=/api/reputation/**
               filters:
@@ -136,7 +143,7 @@ spring:
             # Emision de tickets efimeros para autenticar el WebSocket.
             # POST /api/socket/tickets -> POST /tickets. Exige JWT.
             - id: socket-tickets
-              uri: ${SOCKET_GATEWAY_HTTP_URL:http://localhost:8700}
+              uri: ${SOCKET_GATEWAY_HTTP_URL:lb://socket-gateway}
               predicates:
                 - Path=/api/socket/tickets
               filters:
@@ -147,7 +154,7 @@ spring:
             # No lleva JwtAuth porque el navegador no envia Authorization en el handshake;
             # socket-gateway valida el ticket efimero de un solo uso (?ticket=...).
             - id: socket-ws
-              uri: ${SOCKET_GATEWAY_WS_URL:ws://localhost:8700}
+              uri: ${SOCKET_GATEWAY_WS_URL:lb:ws://socket-gateway}
               predicates:
                 - Path=/api/ws, /api/ws/**
               filters:
@@ -164,6 +171,42 @@ spring:
                 allowedHeaders: "*"
                 # Para que el frontend pueda leer los datos del Rate Limiting.
                 exposedHeaders: Retry-After, X-RateLimit-Limit, X-RateLimit-Remaining
+
+    # P4 Service Discovery Pattern (Rel 2): el gateway consulta en Consul las
+    # instancias de cada servicio. Solo descubre: no se registra, porque a el
+    # llega Nginx (upstream gateway_cluster) y ningun servicio lo busca por Consul.
+    consul:
+      host: ${CONSUL_HOST:localhost}
+      port: ${CONSUL_PORT:8500}
+      discovery:
+        register: false
+        # Solo instancias cuyo healthcheck esta en "passing".
+        query-passing: true
+        # Emite eventos de cambio del catalogo que aqui nadie escucha.
+        catalog-services-watch:
+          enabled: false
+    # Ver management.health: Consul no participa en la salud del gateway.
+    discovery:
+      client:
+        composite-indicator:
+          enabled: false
+        health-indicator:
+          enabled: false
+
+    # P4 Load Balancer Pattern (P&S 1): Spring Cloud LoadBalancer resuelve las
+    # URIs lb://<servicio> de las rutas eligiendo una instancia en cada peticion
+    # (round-robin). La lista de instancias sale del Service Discovery (Consul).
+    loadbalancer:
+      # Tope de la consulta a Consul (por defecto 30 s): si no responde, la
+      # peticion sigue con las ultimas instancias conocidas en vez de colgarse.
+      service-discovery:
+        timeout: 1s
+      cache:
+        # Cada cuanto se refresca la lista de instancias. El valor por defecto
+        # (35 s) seguiria enviando trafico a una replica caida mucho despues de
+        # que Consul la marque como critical; 5 s acota esa ventana.
+        ttl: 5s
+        capacity: 256
 
   # Redis compartido del gateway (Rate Limiting y Token Blacklist). Se usa la
   # base 1 para no mezclar claves con socket-gateway, que usa la base 0.
@@ -243,6 +286,11 @@ management:
   # Redis caido no debe marcar el gateway como unhealthy: el rate limit es fail-open.
   health:
     redis:
+      enabled: false
+    # Consul caido tampoco: el gateway sigue con las ultimas instancias conocidas
+    # (LastKnownInstancesSupplier). Si contara, Docker marcaria unhealthy los dos
+    # gateways y arrastraria a Nginx y a los frontends (depends_on).
+    consul:
       enabled: false
 
 logging:

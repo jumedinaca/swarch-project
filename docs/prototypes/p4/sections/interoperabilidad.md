@@ -59,4 +59,6 @@ Ejecución de `node scripts/test-interoperability.mjs --insecure` sobre la rama 
 | Controles adicionales | `Content-Type` inválido → `415`; sin JWT → `401` en el *gateway*; reenvío del mismo `source` + `id` → `200 duplicate=true` sin crear mensaje; `?format=kml` → `400`; el JSON propietario sigue siendo el formato por defecto. | ✅ |
 | **Total** | **36/36 verificaciones OK** | ✅ |
 
-Pruebas automatizadas adicionales: `go test ./...` en `services/messages` (más de 30 variantes de eventos inválidos, negociación de contenido, idempotencia, *fail-open* y liberación de la reserva ante fallo) y `mvn test` en `gateway` (53/53, incluidas las rutas `/api/interop/events` con y sin JWT). `scripts/test-cache-aside.mjs` sigue pasando al 100 %, por lo que el adaptador no interfiere con el escenario P&S 2.
+El 13 de diciembre de 2026 se repitió la corrida tras mezclar `main` (P1 Load Balancer con `gateway-1/2` y P4 Service Discovery con Consul, 27 contenedores, ruta `interop-events` resuelta por `lb://messages`): **36/36 OK**, con p95 de ingesta de **51,0 ms**, dentro del umbral de 200 ms.
+
+Pruebas automatizadas adicionales: `go test ./...` en `services/messages` (más de 30 variantes de eventos inválidos, negociación de contenido, idempotencia, *fail-open* y liberación de la reserva ante fallo) y `mvn test` en `gateway` (56/56 tras mezclar `main`, incluidas las rutas `/api/interop/events` con y sin JWT). `scripts/test-cache-aside.mjs` sigue pasando al 100 %, por lo que el adaptador no interfiere con el escenario P&S 2.

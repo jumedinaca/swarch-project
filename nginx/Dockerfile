@@ -1,5 +1,8 @@
 # Reverse Proxy perimetral de GeoPicto (Escenario de seguridad 2).
-FROM nginx:1.27-alpine
+# 1.27.5 fija: "server ... resolve" dentro de upstream (conf.d/upstreams.conf,
+# P4 Load Balancer) solo existe en Nginx open source desde 1.27.3. Con el tag
+# flotante 1.27-alpine una imagen vieja en cache rompe el arranque.
+FROM nginx:1.27.5-alpine
 
 # openssl solo se usa para crear el certificado autofirmado TEMPORAL.
 RUN apk add --no-cache openssl

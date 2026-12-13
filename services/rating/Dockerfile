@@ -13,6 +13,8 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/rating ./cmd/api \
 # Etapa 2: imagen minima de ejecucion (wget de busybox para el healthcheck).
 FROM alpine:3.22
 
+# curl: registro en Consul (scripts/consul-register.sh)
+RUN apk add --no-cache curl
 RUN adduser -D -H -u 10001 app
 COPY --from=builder /out/ /usr/local/bin/
 USER app

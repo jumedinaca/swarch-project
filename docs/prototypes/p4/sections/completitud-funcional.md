@@ -1,9 +1,9 @@
 <!--
 Sección de Completitud Funcional para p4_2F.md — Responsable: Persona 7 (P4).
 La numeración final la asigna la Persona 8 al compilar p4_2F.md.
-ESTADO: corrida preliminar sobre feat/p4-cache-interop (Cache-Aside + Interoperabilidad).
-La corrida definitiva debe repetirse sobre feat/p4-architecture con P1–P6 integrados
-y actualizar la tabla "Corridas" (ver al final).
+ESTADO: corridas parciales sobre feat/p4-cache-interop (P2 + P7) y luego mezclada con
+main (P1 + P4). La corrida definitiva debe repetirse con P3, P5 y P6 integrados y
+actualizar la tabla "Corridas" (ver al final).
 -->
 
 ### Completitud Funcional
@@ -35,7 +35,8 @@ GeoPicto mantiene el **100 % de su funcionalidad** en el Prototipo 4. El redise�
 | Fecha | Topología | `smoke-test.mjs` | `test-realtime.mjs` | `test-interoperability.mjs` |
 | --- | --- | --- | --- | --- |
 | 12-dic-2026 | `feat/p4-cache-interop` (P3 + Cache-Aside + Interoperabilidad), 25 contenedores | **52/52 OK** | **19/19 OK** (1 prueba informativa omitida: `/internal/publish` no se expone al *host* por S2) | **36/36 OK** |
-| *Pendiente* | `feat/p4-architecture` con P1–P6 integrados (Load Balancer, Consul, réplicas de BD, clústeres y Circuit Breaker) | — | — | — |
+| 13-dic-2026 | `feat/p4-cache-interop` + `main` (P1 Load Balancer `gateway-1/2` y P4 Service Discovery con Consul), 27 contenedores | **52/52 OK** | **19/19 OK** | **36/36 OK** (p95 de ingesta 51,0 ms) |
+| *Pendiente* | `feat/p4-architecture` con P3 (réplicas de BD), P5 (clústeres) y P6 (Circuit Breaker) integrados | — | — | — |
 
 Comandos de verificación:
 
