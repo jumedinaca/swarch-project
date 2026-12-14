@@ -4,8 +4,10 @@
 #
 #   edge_net              — Borde: reverse-proxy, gateway-1/2, frontend, profile-web
 #   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta + Consul
-#   broker_net   (interna)— RabbitMQ + 9 microservicios de logica (sin gateway ni Redis)
-#   redis_net    (interna)— Redis + sus 3 clientes reales: gateway, auth, socket-gateway
+#   broker_net   (interna)— Cluster RabbitMQ (rabbitmq-1/2/3) + rabbitmq-lb + 9
+#                            microservicios de logica (sin gateway ni Redis)
+#   redis_net    (interna)— Redis + sus 4 clientes reales: gateway, auth, messages,
+#                            socket-gateway
 #   *_db_net     (interna)— Red aislada por cada par servicio <-> base de datos
 #
 #   docker compose up --build --wait
@@ -32,9 +34,22 @@ x-jwt-secret: &jwt-secret ${JWT_SECRET:-geopicto-prototipo-secreto-local-no-usar
 x-jwt-issuer: &jwt-issuer ${JWT_ISSUER:-geopicto-auth}
 
 # Broker y exchange compartidos por los servicios que publican o consumen
-# eventos de dominio.
+# eventos de dominio. "rabbitmq" es el alias del balanceador TCP interno
+# (rabbitmq-lb), no un nodo concreto: los 9 servicios siguen usando la misma URL
+# y HAProxy reparte las conexiones entre los 3 nodos del cluster (Rel 3).
 x-rabbitmq-url: &rabbitmq-url amqp://geopicto:geopicto@rabbitmq:5672/geopicto
 x-rabbitmq-exchange: &rabbitmq-exchange ${RABBITMQ_EXCHANGE:-geopicto.events}
+
+# P4 - Cluster Pattern (Rel 3): parametros comunes de los 3 nodos RabbitMQ.
+#   - Mismo Erlang cookie en todos los nodos: requisito para formar el cluster.
+#   - rabbitmq.conf compartido (scripts/rabbitmq-cluster/rabbitmq.conf) fija
+#     default_queue_type = quorum y el descubrimiento de los 3 peers.
+#   - Cada nodo usa un volumen propio para sobrevivir a reinicios.
+x-rabbitmq-cluster-env: &rabbitmq-cluster-env
+  RABBITMQ_ERLANG_COOKIE: ${RABBITMQ_ERLANG_COOKIE:-geopicto-cluster-cookie}
+  RABBITMQ_DEFAULT_USER: geopicto
+  RABBITMQ_DEFAULT_PASS: geopicto
+  RABBITMQ_DEFAULT_VHOST: geopicto
 
 # Token compartido para los endpoints /internal/* de moderation, email y
 # socket-gateway. No se publica al host.
@@ -48,8 +63,10 @@ x-token-blacklist-enabled: &token-blacklist-enabled ${TOKEN_BLACKLIST_ENABLED:-t
 
 # P4 - Service Discovery Pattern (Rel 2): auto-registro en Consul. Lo usan los 7
 # servicios que enruta el gateway. Cada contenedor se registra con su propio
-# hostname, asi que una replica nueva (<<: *auth-service) o "--scale auth=2"
-# aparece en el catalogo sin configuracion adicional.
+# hostname, asi que una replica nueva (<<: *auth-service) aparece en el catalogo
+# sin configuracion adicional. En P4 los servicios criticos ya corren con dos
+# replicas fijas (auth-1/2, messages-1/2 y network-1/2) para el Clúster
+# Activo-Activo (Rel 3); cualquier replica adicional hereda el mismo ancla.
 #
 # Al definir "entrypoint", Compose descarta el CMD de la imagen; por eso cada
 # servicio repite en "command" el CMD de su Dockerfile.
@@ -77,19 +94,101 @@ services:
   # Infraestructura compartida
   # ---------------------------------------------------------------------------
 
-  rabbitmq:
+  # P4 - Cluster Pattern (Rel 3): RabbitMQ en 3 nodos con Quorum Queues.
+  # Los 3 nodos comparten Erlang cookie y rabbitmq.conf; se descubren entre si
+  # (cluster_formation.classic_config) y toleran la caida de 1 nodo manteniendo
+  # la mayoria Raft (2/3) para las colas quorum.
+  rabbitmq-1:
     image: rabbitmq:4-management-alpine
+    hostname: rabbitmq-1
     environment:
-      RABBITMQ_DEFAULT_USER: geopicto
-      RABBITMQ_DEFAULT_PASS: geopicto
-      RABBITMQ_DEFAULT_VHOST: geopicto
+      <<: *rabbitmq-cluster-env
+      RABBITMQ_NODENAME: rabbit@rabbitmq-1
+    volumes:
+      - ./scripts/rabbitmq-cluster/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - rabbitmq_1_data:/var/lib/rabbitmq
     healthcheck:
       test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
       interval: 10s
       timeout: 5s
+      start_period: 30s
       retries: 10
     networks:
       - broker_net
+    restart: unless-stopped
+
+  rabbitmq-2:
+    image: rabbitmq:4-management-alpine
+    hostname: rabbitmq-2
+    environment:
+      <<: *rabbitmq-cluster-env
+      RABBITMQ_NODENAME: rabbit@rabbitmq-2
+    volumes:
+      - ./scripts/rabbitmq-cluster/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - rabbitmq_2_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 10
+    depends_on:
+      rabbitmq-1:
+        condition: service_healthy
+    networks:
+      - broker_net
+    restart: unless-stopped
+
+  rabbitmq-3:
+    image: rabbitmq:4-management-alpine
+    hostname: rabbitmq-3
+    environment:
+      <<: *rabbitmq-cluster-env
+      RABBITMQ_NODENAME: rabbit@rabbitmq-3
+    volumes:
+      - ./scripts/rabbitmq-cluster/rabbitmq.conf:/etc/rabbitmq/rabbitmq.conf:ro
+      - rabbitmq_3_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      start_period: 30s
+      retries: 10
+    depends_on:
+      rabbitmq-1:
+        condition: service_healthy
+    networks:
+      - broker_net
+    restart: unless-stopped
+
+  # Balanceador TCP interno del cluster RabbitMQ (HAProxy en modo tcp).
+  # Publica el alias "rabbitmq" en broker_net para que los 9 servicios sigan
+  # usando amqp://...@rabbitmq:5672 sin reescribir sus clientes AMQP. Detecta
+  # nodos caidos con option tcp-check y los reincorpora cuando vuelven.
+  # No publica puertos al host (S2) ni tiene UI de management.
+  rabbitmq-lb:
+    image: haproxy:3.2-alpine
+    volumes:
+      - ./scripts/rabbitmq-cluster/haproxy.cfg:/usr/local/etc/haproxy/haproxy.cfg:ro
+    depends_on:
+      rabbitmq-1:
+        condition: service_healthy
+      rabbitmq-2:
+        condition: service_healthy
+      rabbitmq-3:
+        condition: service_healthy
+    healthcheck:
+      # El panel de estadisticas local (127.0.0.1:8404) prueba que el proceso
+      # HAProxy sirve y que el frontend AMQP esta a la escucha.
+      test: ["CMD-SHELL", "wget -qO- http://127.0.0.1:8404/stats > /dev/null || exit 1"]
+      interval: 10s
+      timeout: 3s
+      start_period: 10s
+      retries: 10
+    networks:
+      broker_net:
+        aliases:
+          - rabbitmq
     restart: unless-stopped
 
   redis:
@@ -414,7 +513,10 @@ services:
   # Servicios de dominio
   # ---------------------------------------------------------------------------
 
-  auth: &auth-service
+  # P4 - Cluster Pattern (Rel 3): Clúster Activo-Activo de auth. Las dos
+  # instancias comparten auth-db (mismo esquema), Redis (blacklist de tokens,
+  # DB 1) y se registran por separado en Consul con el nombre logico "auth".
+  auth-1: &auth-service
     <<: *consul-registration
     build: ./services/auth
     command: ["sh", "-c", "uv run alembic upgrade head && uv run uvicorn app.main:create_app --factory --host 0.0.0.0 --port $${PORT:-8000} --proxy-headers --forwarded-allow-ips='*'"]
@@ -442,7 +544,7 @@ services:
         condition: service_healthy
       auth-db-primary:
         condition: service_healthy
-      rabbitmq:
+      rabbitmq-lb:
         condition: service_healthy
       redis:
         condition: service_healthy
@@ -453,13 +555,38 @@ services:
       start_period: 30s
       retries: 5
     networks:
-      - gateway_net
-      - broker_net
-      - redis_net
-      - auth_db_net
+      gateway_net:
+        # Alias compartido con auth-2: conserva el hostname estable "auth" para
+        # clientes internos heredados; el gateway usa lb://auth (Consul).
+        aliases:
+          - auth
+      broker_net: {}
+      redis_net: {}
+      auth_db_net: {}
     restart: unless-stopped
 
-  messages: &messages-service
+  # Segunda instancia activo-activo de auth. Se arranca despues de auth-1
+  # porque ambas ejecutan "alembic upgrade head" al iniciar.
+  auth-2:
+    <<: *auth-service
+    depends_on:
+      consul:
+        condition: service_healthy
+      auth-db-primary:
+        condition: service_healthy
+      rabbitmq-lb:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      auth-1:
+        condition: service_healthy
+
+  # P4 - Cluster Pattern (Rel 3): Clúster Activo-Activo de messages. Ambas
+  # instancias comparten messages-db (PostGIS), el cluster RabbitMQ (cola
+  # compartida) y Redis DB 2 (Cache-Aside, Persona 2). El estado de cada
+  # mensaje vive en PostGIS, por lo que cualquier replica puede atender
+  # cualquier consulta o comando.
+  messages-1: &messages-service
     <<: *consul-registration
     build: ./services/messages
     command: ["/app/messages"]
@@ -482,7 +609,7 @@ services:
         condition: service_healthy
       messages-db-primary:
         condition: service_healthy
-      rabbitmq:
+      rabbitmq-lb:
         condition: service_healthy
     healthcheck:
       # /health comprueba la base de datos y reporta el estado del broker.
@@ -492,10 +619,30 @@ services:
       start_period: 60s
       retries: 5
     networks:
-      - gateway_net
-      - broker_net
-      - messages_db_net
+      gateway_net:
+        aliases:
+          - messages
+      broker_net: {}
+      messages_db_net: {}
+      # P4 - Cache-Aside (P&S 2, Persona 2): messages usa Redis DB 2 para cachear
+      # /nearby. Se declara aqui para que test-network-segmentation.sh valide el
+      # acceso autorizado dentro de redis_net.
+      redis_net: {}
     restart: unless-stopped
+
+  # Segunda instancia activo-activo de messages. Se arranca despues de
+  # messages-1; golang-migrate aplica las migraciones con bloqueo de Postgres.
+  messages-2:
+    <<: *messages-service
+    depends_on:
+      consul:
+        condition: service_healthy
+      messages-db-primary:
+        condition: service_healthy
+      rabbitmq-lb:
+        condition: service_healthy
+      messages-1:
+        condition: service_healthy
 
   # Consume message.submitted.v1 y responde moderation.completed.v1. No se
   # expone en el gateway: solo habla por el broker y por /internal/*.
@@ -513,7 +660,7 @@ services:
     depends_on:
       moderation-db:
         condition: service_healthy
-      rabbitmq:
+      rabbitmq-lb:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
@@ -526,7 +673,11 @@ services:
       - moderation_db_net
     restart: unless-stopped
 
-  network: &network-service
+  # P4 - Cluster Pattern (Rel 3): Clúster Activo-Activo de network (GraphQL).
+  # Ambas instancias comparten MongoDB y el cluster RabbitMQ; las mutaciones
+  # son idempotentes a nivel de documento y las notificaciones salen por el
+  # broker, por lo que no hay estado local compartido.
+  network-1: &network-service
     <<: *consul-registration
     build: ./services/network
     command: ["uv", "run", "python", "-m", "app.main"]
@@ -552,7 +703,7 @@ services:
         condition: service_healthy
       network-db:
         condition: service_healthy
-      rabbitmq:
+      rabbitmq-lb:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
@@ -561,10 +712,24 @@ services:
       start_period: 30s
       retries: 5
     networks:
-      - gateway_net
-      - broker_net
-      - network_db_net
+      gateway_net:
+        aliases:
+          - network
+      broker_net: {}
+      network_db_net: {}
     restart: unless-stopped
+
+  # Segunda instancia activo-activo de network. No ejecuta migraciones SQL, por
+  # lo que puede arrancar en paralelo con network-1.
+  network-2:
+    <<: *network-service
+    depends_on:
+      consul:
+        condition: service_healthy
+      network-db:
+        condition: service_healthy
+      rabbitmq-lb:
+        condition: service_healthy
 
   profile: &profile-service
     <<: *consul-registration
@@ -599,7 +764,7 @@ services:
         condition: service_healthy
       minio:
         condition: service_healthy
-      rabbitmq:
+      rabbitmq-lb:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
@@ -629,7 +794,7 @@ services:
         condition: service_healthy
       rating-db:
         condition: service_healthy
-      rabbitmq:
+      rabbitmq-lb:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- 'http://localhost:8080/health' || exit 1"]
@@ -659,7 +824,7 @@ services:
         condition: service_healthy
       reputation-db:
         condition: service_healthy
-      rabbitmq:
+      rabbitmq-lb:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- 'http://localhost:8080/health' || exit 1"]
@@ -712,7 +877,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      rabbitmq:
+      rabbitmq-lb:
         condition: service_healthy
     healthcheck:
       test: ["CMD-SHELL", "wget -qO- 'http://localhost:8080/health' || exit 1"]
@@ -744,7 +909,7 @@ services:
         condition: service_healthy
       mailpit:
         condition: service_healthy
-      rabbitmq:
+      rabbitmq-lb:
         condition: service_healthy
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8080/health')"]
@@ -794,11 +959,17 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-      auth:
+      auth-1:
         condition: service_healthy
-      messages:
+      auth-2:
         condition: service_healthy
-      network:
+      messages-1:
+        condition: service_healthy
+      messages-2:
+        condition: service_healthy
+      network-1:
+        condition: service_healthy
+      network-2:
         condition: service_healthy
       profile:
         condition: service_healthy
@@ -932,6 +1103,10 @@ volumes:
   profile_avatars:
   rating_data:
   reputation_data:
+  # P4 - Cluster Pattern (Rel 3): datos propios de cada nodo RabbitMQ.
+  rabbitmq_1_data:
+  rabbitmq_2_data:
+  rabbitmq_3_data:
 
 # =============================================================================
 # Redes segmentadas (Network Segmentation Pattern — Escenario 3)
@@ -939,9 +1114,11 @@ volumes:
 #
 # Topologia (12 redes: 1 perimetral + 11 internal: true):
 #   edge_net              — Borde: reverse-proxy, gateway-1/2, frontend, profile-web
-#   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS que enruta + Consul
-#   broker_net   (interna)— RabbitMQ + 9 microservicios de logica (sin gateway ni Redis)
-#   redis_net    (interna)— Redis + sus 3 clientes reales: gateway, auth, socket-gateway
+#   gateway_net  (interna)— Gateway + 7 microservicios HTTP/WS (replicados) + Consul
+#   broker_net   (interna)— Cluster RabbitMQ (rabbitmq-1/2/3) + rabbitmq-lb + 9
+#                            microservicios de logica (sin gateway ni Redis)
+#   redis_net    (interna)— Redis + sus 4 clientes reales: gateway, auth, messages,
+#                            socket-gateway
 #   *_db_net     (interna)— Red aislada por cada par servicio <-> base de datos
 
 networks:
@@ -957,16 +1134,19 @@ networks:
     driver: bridge
     internal: true
 
-  # Red del broker: conecta unicamente RabbitMQ y los 9 microservicios de logica
-  # que publican/consumen eventos AMQP. Ni gateway ni Redis pertenecen a esta red.
+  # Red del broker: conecta unicamente el cluster RabbitMQ (rabbitmq-1/2/3),
+  # su balanceador TCP (rabbitmq-lb, alias "rabbitmq") y los 9 microservicios de
+  # logica que publican/consumen eventos AMQP. Ni gateway ni Redis pertenecen a
+  # esta red. Los nodos del cluster solo son alcanzables desde rabbitmq-lb.
   broker_net:
     driver: bridge
     internal: true
 
-  # Red de cache y seguridad en memoria: aisla Redis exclusivamente a sus 3
-  # clientes autorizados (gateway para rate limit/blacklist, auth para revocacion
-  # y socket-gateway para tickets/presencia/PubSub). Impide que los otros 7
-  # servicios accedan a Redis y mantiene a gateway aislado de moderation y email.
+  # Red de cache y seguridad en memoria: aisla Redis exclusivamente a sus 4
+  # clientes autorizados (gateway para rate limit/blacklist, auth para revocacion,
+  # messages para Cache-Aside DB 2 y socket-gateway para tickets/presencia/PubSub).
+  # Impide que los otros 6 servicios accedan a Redis y mantiene a gateway aislado
+  # de moderation y email.
   redis_net:
     driver: bridge
     internal: true

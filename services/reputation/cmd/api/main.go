@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"sync/atomic"
 	"syscall"
 	"time"
 
@@ -51,22 +52,18 @@ func main() {
 	reputationRepo := repository.NewPostgresReputationRepository(pool)
 
 	// 4. RabbitMQ
+	// Rel 3 (Cluster Pattern): la conexion se vigila en segundo plano. Si el
+	// nodo del broker al que estaba conectado el consumidor cae, se reconecta y
+	// vuelve a declarar las colas; sin este bucle el servicio dejaria de
+	// consumir (y /health quedaria degradado) aunque el cluster RabbitMQ siga
+	// vivo con mayoria. Se usa la misma conexion para publicar y consumir, por
+	// lo que el canal compartido se recrea en cada reconexion.
 	rabbitConn := messaging.NewRabbitMQConnection(cfg.RabbitMQURL, cfg.RabbitMQExchange)
 	var publisher *messaging.RabbitMQPublisher
 	var consumer *messaging.RabbitMQConsumer
 
 	if err := rabbitConn.Connect(); err != nil {
-		slog.Warn("Could not immediately connect to RabbitMQ, starting background reconnect loop", "error", err)
-		go func() {
-			if recErr := rabbitConn.EnsureConnection(ctx); recErr == nil {
-				slog.Info("Successfully connected to RabbitMQ after retry")
-				if consumer != nil {
-					if startErr := consumer.Start(ctx); startErr != nil {
-						slog.Error("Failed starting RabbitMQ consumer after reconnect", "error", startErr)
-					}
-				}
-			}
-		}()
+		slog.Warn("Could not connect to RabbitMQ at startup; will retry in background", "error", err)
 	}
 
 	publisher = messaging.NewRabbitMQPublisher(rabbitConn)
@@ -76,11 +73,39 @@ func main() {
 
 	// 6. Consumer
 	consumer = messaging.NewRabbitMQConsumer(rabbitConn, reputationService)
-	if rabbitConn.IsHealthy() {
-		if err := consumer.Start(ctx); err != nil {
-			slog.Error("Failed to start RabbitMQ consumer", "error", err)
+	var consumerStarted atomic.Bool
+	startConsumer := func() {
+		if !consumerStarted.CompareAndSwap(false, true) {
+			return
 		}
+		if err := consumer.Start(ctx); err != nil {
+			consumerStarted.Store(false)
+			slog.Warn("Failed to start RabbitMQ consumer; will retry", "error", err)
+			return
+		}
+		slog.Info("RabbitMQ consumers started")
 	}
+	go startConsumer()
+
+	go func() {
+		ticker := time.NewTicker(5 * time.Second)
+		defer ticker.Stop()
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-ticker.C:
+				if !rabbitConn.IsHealthy() {
+					consumerStarted.Store(false)
+					if err := rabbitConn.Connect(); err != nil {
+						slog.Debug("RabbitMQ still unavailable", "error", err)
+						continue
+					}
+				}
+				startConsumer()
+			}
+		}
+	}()
 
 	// 7. Handler
 	reputationHandler := handler.NewReputationHandler(reputationService, pool, rabbitConn)
