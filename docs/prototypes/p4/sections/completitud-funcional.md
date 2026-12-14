@@ -1,14 +1,13 @@
 <!--
 Sección de Completitud Funcional para p4_2F.md — Responsable: Persona 7 (P4).
 La numeración final la asigna la Persona 8 al compilar p4_2F.md.
-ESTADO: corridas parciales sobre feat/p4-cache-interop (P2 + P7), luego mezclada con
-main (P1 + P4) y después con P3. La corrida definitiva debe repetirse con P5 y P6
-integrados y actualizar la tabla "Corridas" (ver al final).
+ESTADO: corrida final del 14-dic sobre la topología completa de P4 (Personas 1–7).
+Si se integra algún cambio posterior, repetir los tres scripts y agregar una fila.
 -->
 
 ### Completitud Funcional
 
-GeoPicto mantiene el **100 % de su funcionalidad** en el Prototipo 4. El rediseño para desempeño, confiabilidad e interoperabilidad no elimina ni degrada ningún flujo de usuario. La completitud se certifica de punta a punta, entrando únicamente por el perímetro público (`https://localhost`, `reverse-proxy` → `api-gateway` → microservicios), con dos suites automatizadas que crean usuarios nuevos en cada corrida y recorren los flujos como lo haría la aplicación:
+GeoPicto mantiene el **100 % de su funcionalidad** en el Prototipo 4. El rediseño para desempeño, confiabilidad e interoperabilidad no elimina ni degrada ningún flujo de usuario. La completitud se certifica de punta a punta, entrando únicamente por el perímetro público (`https://localhost`, `reverse-proxy` → `api-gateway` → microservicios), con tres suites automatizadas que crean usuarios nuevos en cada corrida y recorren los flujos como lo haría la aplicación:
 
 | Suite | Qué certifica |
 | --- | --- |
@@ -34,10 +33,20 @@ GeoPicto mantiene el **100 % de su funcionalidad** en el Prototipo 4. El redise�
 
 | Fecha | Topología | `smoke-test.mjs` | `test-realtime.mjs` | `test-interoperability.mjs` |
 | --- | --- | --- | --- | --- |
-| 12-dic-2026 | `feat/p4-cache-interop` (P3 + Cache-Aside + Interoperabilidad), 25 contenedores | **52/52 OK** | **19/19 OK** (1 prueba informativa omitida: `/internal/publish` no se expone al *host* por S2) | **36/36 OK** |
+| 12-dic-2026 | `feat/p4-cache-interop` (Prototipo 3 + Cache-Aside + Interoperabilidad), 25 contenedores | **52/52 OK** | **19/19 OK** (1 prueba informativa omitida: `/internal/publish` no se expone al *host* por S2) | **36/36 OK** |
 | 13-dic-2026 | `feat/p4-cache-interop` + `main` (P1 Load Balancer `gateway-1/2` y P4 Service Discovery con Consul), 27 contenedores | **52/52 OK** | **19/19 OK** | **36/36 OK** (p95 de ingesta 51,0 ms) |
 | 13-dic-2026 | Lo anterior + `main` con P3 (Replication Pattern: `auth-db` y `messages-db` primario → *Hot Spare*), 29 contenedores | **52/52 OK** | **19/19 OK** | **36/36 OK** (p95 de ingesta 21,0 ms) |
-| *Pendiente* | Topología completa con P5 (clústeres) y P6 (Circuit Breaker) integrados | — | — | — |
+| 14-dic-2026 | **Topología completa de P4**: lo anterior + P5 (clúster activo-activo `gateway`/`auth`/`messages`/`network` ×2 y RabbitMQ ×3 + `rabbitmq-lb`) + P6 (Circuit Breaker), 35 contenedores | **52/52 OK** | **19/19 OK** (tras corregir `rabbitmq-lb`, ver abajo) | **36/36 OK** (p95 de ingesta 29,8 ms) |
+
+La corrida final se ejecutó después de las pruebas destructivas de las demás personas (`test-cluster.sh`, `test-circuit-breaker.mjs`, caída y recuperación de réplicas), con el sistema ya recuperado. En la misma topología pasaron también `test-cache-aside.mjs` (14/14), `test-network-segmentation.sh` (136/136), `test-cluster.sh` (55/55), `test-circuit-breaker.mjs` (13/13) y `test-security-cluster.mjs` (35/35).
+
+#### Hallazgo de la Verificación E2E: Regresión de Notificaciones en el Clúster RabbitMQ
+
+La primera corrida sobre la topología completa falló de forma consistente (3 de 3) en `test-realtime.mjs`: la solicitud de amistad ya no entregaba `notification.requested.v1` por WebSocket.
+
+- **Causa:** `network` publica ese evento mediante la API HTTP de administración de RabbitMQ (`POST http://rabbitmq:15672/api/exchanges/.../publish`), no por AMQP, y descarta los errores en silencio. Con el *Cluster Pattern*, el alias `rabbitmq` pasó a apuntar a `rabbitmq-lb` (HAProxy), que solo reenviaba el puerto AMQP `5672`, así que la conexión al `15672` era rechazada.
+- **Corrección:** `scripts/rabbitmq-cluster/haproxy.cfg` agrega el *frontend* `mgmt_front` (`:15672`) balanceado con `roundrobin` y `tcp-check` hacia el `15672` de los tres nodos. El puerto sigue confinado a `broker_net` (`internal: true`) y no se publica al *host*: `test-network-segmentation.sh` pasa 136/136.
+- **Lección:** la suite E2E detectó una regresión funcional que las pruebas propias del clúster no cubrían, porque `test-cluster.sh` valida AMQP y no la API HTTP.
 
 Comandos de verificación:
 
