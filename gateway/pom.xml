@@ -61,6 +61,14 @@
             <artifactId>spring-cloud-starter-consul-discovery</artifactId>
         </dependency>
 
+        <!-- P4 Circuit Breaker Pattern (Rel 4): filtro CircuitBreaker de Spring
+             Cloud Gateway sobre Resilience4j reactivo. Corta rapido las llamadas
+             a un servicio caido o lento y responde con un fallback local. -->
+        <dependency>
+            <groupId>org.springframework.cloud</groupId>
+            <artifactId>spring-cloud-starter-circuitbreaker-reactor-resilience4j</artifactId>
+        </dependency>
+
         <!-- Cache en memoria de la lista de instancias del LoadBalancer
              (sin ella Spring usa una cache por defecto y avisa en el arranque). -->
         <dependency>

@@ -1,0 +1,349 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1520 1150" width="1520px" height="1150px" font-family="Helvetica, Arial, sans-serif">
+<rect width="100%" height="100%" fill="#ffffff"/>
+<defs>
+  <marker id="arr-7e22ce" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#7e22ce"/></marker>
+  <marker id="arr-0f766e" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0f766e"/></marker>
+  <marker id="arr-dc2626" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/></marker>
+  <marker id="arr-2563eb" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/></marker>
+  <marker id="arr-16a34a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#16a34a"/></marker>
+  <marker id="arr-c2410c" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#c2410c"/></marker>
+  <marker id="arr-0891b2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#0891b2"/></marker>
+  <marker id="arr-1d4ed8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#1d4ed8"/></marker>
+  <marker id="arr-a16207" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#a16207"/></marker>
+  <marker id="arr-111111" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M 0 1 L 10 5 L 0 9 z" fill="#111111"/></marker>
+</defs>
+<rect x="24" y="20" width="266" height="30" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
+<text x="157" y="39" font-size="13" fill="#000000" text-anchor="middle">Vista C&amp;C - GeoPicto (Prototipo 4)</text>
+<rect x="320" y="22" width="236" height="70" fill="#f8cecc" stroke="#b85450" stroke-width="1.2"/>
+<rect x="313" y="30" width="14" height="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.1"/>
+<rect x="313" y="44" width="14" height="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.1"/>
+<text x="438" y="47.2" font-size="9.5" font-weight="700" fill="#111111" text-anchor="middle">geopicto-mobile (APK Nativo)</text>
+<text x="438" y="60.5" font-size="9.5" fill="#111111" text-anchor="middle">React Native / Android (TLS + CA)</text>
+<text x="438" y="73.8" font-size="9.5" fill="#111111" text-anchor="middle">(HTTPS :443 / WSS :443)</text>
+<rect x="640" y="22" width="236" height="70" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.2"/>
+<rect x="633" y="30" width="14" height="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.1"/>
+<rect x="633" y="44" width="14" height="8" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.1"/>
+<text x="758" y="47.2" font-size="9.4" font-weight="700" fill="#111111" text-anchor="middle">reverse-proxy</text>
+<text x="758" y="60.5" font-size="9.4" fill="#111111" text-anchor="middle">Nginx (TLS 1.2/1.3, HSTS, borde único)</text>
+<text x="758" y="73.8" font-size="9.4" fill="#111111" text-anchor="middle">LB L7 least_conn + gzip</text>
+<rect x="852" y="26" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="862" y="34.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<rect x="960" y="26" width="206" height="62" fill="#f5f5f5" stroke="#666666" stroke-width="1.2"/>
+<rect x="953" y="34" width="14" height="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.1"/>
+<rect x="953" y="48" width="14" height="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.1"/>
+<text x="1063" y="53.85" font-size="9.8" font-weight="700" fill="#111111" text-anchor="middle">Navegador Web</text>
+<text x="1063" y="67.15" font-size="9.8" fill="#111111" text-anchor="middle">(HTTPS :443 / WSS :443)</text>
+<rect x="1220" y="26" width="236" height="62" fill="#f5f5f5" stroke="#666666" stroke-width="1.2"/>
+<rect x="1213" y="34" width="14" height="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.1"/>
+<rect x="1213" y="48" width="14" height="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.1"/>
+<text x="1338" y="53.85" font-size="9.4" font-weight="700" fill="#111111" text-anchor="middle">Cliente GIS externo</text>
+<text x="1338" y="67.15" font-size="9.4" fill="#111111" text-anchor="middle">QGIS / MapLibre / Leaflet (:443)</text>
+<rect x="1432" y="30" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="1442" y="38.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<path d="M 556,48 L 636,48" fill="none" stroke="#7e22ce" stroke-width="2" marker-end="url(#arr-7e22ce)"/>
+<text x="596" y="42" font-size="8.5" font-weight="700" fill="#6b21a8" text-anchor="middle">HTTPS</text>
+<path d="M 953,48 L 880,48" fill="none" stroke="#7e22ce" stroke-width="2" marker-end="url(#arr-7e22ce)"/>
+<text x="916" y="42" font-size="8.5" font-weight="700" fill="#6b21a8" text-anchor="middle">HTTPS</text>
+<path d="M 556,68 L 636,68" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-16a34a)"/>
+<text x="596" y="82" font-size="8.5" font-weight="700" fill="#15803d" text-anchor="middle">WSS</text>
+<path d="M 953,68 L 880,68" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#arr-16a34a)"/>
+<text x="916" y="82" font-size="8.5" font-weight="700" fill="#15803d" text-anchor="middle">WSS</text>
+<path d="M 1338,26 L 1338,12 L 840,12 L 840,19" fill="none" stroke="#7e22ce" stroke-width="2" marker-end="url(#arr-7e22ce)"/>
+<text x="1090" y="9" font-size="7.8" font-weight="700" fill="#6b21a8" text-anchor="middle">HTTPS: GeoJSON RFC 7946 (?format=geojson) / CloudEvents v1.0 (POST /api/interop/events)</text>
+<rect x="360" y="134" width="195" height="64" fill="#f8cecc" stroke="#b85450" stroke-width="1.2"/>
+<rect x="353" y="142" width="14" height="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.1"/>
+<rect x="353" y="156" width="14" height="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.1"/>
+<text x="457.5" y="156.2" font-size="9.8" font-weight="700" fill="#111111" text-anchor="middle">geopicto-mobile-web</text>
+<text x="457.5" y="169.5" font-size="9.8" fill="#111111" text-anchor="middle">TypeScript - React Native Web</text>
+<text x="457.5" y="182.8" font-size="9.8" fill="#111111" text-anchor="middle">(SPA Estática Nginx :80)</text>
+<rect x="945" y="134" width="195" height="64" fill="#f8cecc" stroke="#b85450" stroke-width="1.2"/>
+<rect x="938" y="142" width="14" height="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.1"/>
+<rect x="938" y="156" width="14" height="8" fill="#f8cecc" stroke="#b85450" stroke-width="1.1"/>
+<text x="1042.5" y="156.2" font-size="9.8" font-weight="700" fill="#111111" text-anchor="middle">geopicto-web (SSR)</text>
+<text x="1042.5" y="169.5" font-size="9.8" fill="#111111" text-anchor="middle">TypeScript - Next.js 16</text>
+<text x="1042.5" y="182.8" font-size="9.8" fill="#111111" text-anchor="middle">(Cookies Seguras :3000)</text>
+<path d="M 670,92 L 670,112 L 458,112 L 458,132" fill="none" stroke="#dc2626" stroke-width="1.4" marker-end="url(#arr-dc2626)"/>
+<text x="564" y="108" font-size="8.2" font-weight="700" fill="#b91c1c" text-anchor="middle">HTTP /* (SPA)</text>
+<path d="M 846,92 L 846,112 L 1042,112 L 1042,132" fill="none" stroke="#dc2626" stroke-width="1.4" marker-end="url(#arr-dc2626)"/>
+<text x="944" y="108" font-size="8.0" font-weight="700" fill="#b91c1c" text-anchor="middle">HTTP /account, /login, /_next/*</text>
+<rect x="633" y="145" width="264" height="112" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.2"/>
+<rect x="626" y="152" width="264" height="112" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.2"/>
+<rect x="619" y="160" width="14" height="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.1"/>
+<rect x="619" y="174" width="14" height="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.1"/>
+<rect x="866" y="156" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="876" y="164.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<text x="758" y="170" font-size="9.8" font-weight="700" fill="#111111" text-anchor="middle">api-gateway ×2 (gateway-1, gateway-2)</text>
+<text x="758" y="183" font-size="9.4" fill="#111111" text-anchor="middle">Java 21 - Spring Cloud Gateway</text>
+<text x="758" y="196" font-size="9.4" fill="#111111" text-anchor="middle">JWT + Lista Negra + Rate Limit</text>
+<text x="758" y="209" font-size="9.4" fill="#111111" text-anchor="middle">Service Discovery lb:// + LoadBalancer</text>
+<rect x="640" y="218" width="236" height="36" rx="7" fill="#fff2cc" stroke="#b45309" stroke-width="1.3"/>
+<text x="758" y="233" font-size="9.4" font-weight="700" fill="#92400e" text-anchor="middle">Circuit Breaker + Fallback (Resilience4j)</text>
+<text x="758" y="246" font-size="8.4" fill="#92400e" text-anchor="middle">CLOSED → OPEN → HALF_OPEN · 503 + Retry-After</text>
+<rect x="852" y="213" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="862" y="221.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<path d="M 742,92 L 742,141" fill="none" stroke="#0f766e" stroke-width="1.6" marker-end="url(#arr-0f766e)"/>
+<text x="736" y="122" font-size="8.2" font-weight="700" fill="#0f766e" text-anchor="end">HTTP /api/* (LB L7)</text>
+<path d="M 776,92 L 776,141" fill="none" stroke="#16a34a" stroke-width="1.6" marker-end="url(#arr-16a34a)"/>
+<text x="782" y="122" font-size="8.2" font-weight="700" fill="#15803d" text-anchor="start">WS /api/ws</text>
+<path d="M 945,176 L 900,176" fill="none" stroke="#0f766e" stroke-width="1.5" marker-end="url(#arr-0f766e)"/>
+<text x="921" y="190" font-size="8" font-weight="700" fill="#0f766e" text-anchor="middle">SSR HTTP</text>
+<rect x="945" y="222" width="195" height="52" fill="#cffafe" stroke="#0e7490" stroke-width="1.2"/>
+<rect x="938" y="230" width="14" height="8" fill="#cffafe" stroke="#0e7490" stroke-width="1.1"/>
+<rect x="938" y="244" width="14" height="8" fill="#cffafe" stroke="#0e7490" stroke-width="1.1"/>
+<text x="1042.5" y="244.85" font-size="9.8" font-weight="700" fill="#111111" text-anchor="middle">consul (Service Registry)</text>
+<text x="1042.5" y="258.15" font-size="9.8" fill="#111111" text-anchor="middle">HashiCorp Consul 1.20</text>
+<rect x="1116" y="226" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="1126" y="234.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<path d="M 897,246 L 941,246" fill="none" stroke="#0891b2" stroke-width="1.6" marker-end="url(#arr-0891b2)"/>
+<text x="919" y="240" font-size="8" font-weight="700" fill="#0891b2" text-anchor="middle">lb://</text>
+<line x1="758" y1="264" x2="758" y2="292" stroke="#dc2626" stroke-width="1.5"/>
+<line x1="140" y1="292" x2="1340" y2="292" stroke="#dc2626" stroke-width="1.5"/>
+<rect x="47.0" y="327" width="200" height="62" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="40.0" y="334" width="200" height="62" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="33.0" y="342" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<rect x="33.0" y="356" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<text x="140" y="355.2" font-size="9.4" font-weight="700" fill="#111111" text-anchor="middle">auth ×2 (auth-1, auth-2)</text>
+<text x="140" y="368.5" font-size="9.4" fill="#111111" text-anchor="middle">Python - FastAPI</text>
+<text x="140" y="381.8" font-size="9.4" fill="#111111" text-anchor="middle">Clúster activo-activo</text>
+<rect x="216.0" y="338" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="226" y="346.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<path d="M 140,292 L 140,325" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr-dc2626)"/>
+<rect x="287.0" y="327" width="200" height="62" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="280.0" y="334" width="200" height="62" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="273.0" y="342" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<rect x="273.0" y="356" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<text x="380" y="355.2" font-size="9.4" font-weight="700" fill="#111111" text-anchor="middle">messages ×2 (messages-1, -2)</text>
+<text x="380" y="368.5" font-size="9.4" fill="#111111" text-anchor="middle">Go - net/http · Cache-Aside</text>
+<text x="380" y="381.8" font-size="9.4" fill="#111111" text-anchor="middle">Adapter GeoJSON / CloudEvents</text>
+<rect x="456.0" y="338" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="466" y="346.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<path d="M 380,292 L 380,325" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr-dc2626)"/>
+<rect x="369" y="296" width="22" height="12" rx="3" fill="#fff2cc" stroke="#b45309" stroke-width="1"/>
+<text x="380" y="305" font-size="7.5" font-weight="700" fill="#92400e" text-anchor="middle">CB</text>
+<rect x="527.0" y="327" width="200" height="62" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="520.0" y="334" width="200" height="62" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="513.0" y="342" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<rect x="513.0" y="356" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<text x="620" y="355.2" font-size="9.4" font-weight="700" fill="#111111" text-anchor="middle">network ×2 (network-1, -2)</text>
+<text x="620" y="368.5" font-size="9.4" fill="#111111" text-anchor="middle">Python - Strawberry GQL</text>
+<text x="620" y="381.8" font-size="9.4" fill="#111111" text-anchor="middle">Clúster activo-activo</text>
+<rect x="696.0" y="338" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="706" y="346.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<path d="M 620,292 L 620,325" fill="none" stroke="#2563eb" stroke-width="1.5" marker-end="url(#arr-2563eb)"/>
+<rect x="609" y="296" width="22" height="12" rx="3" fill="#fff2cc" stroke="#b45309" stroke-width="1"/>
+<text x="620" y="305" font-size="7.5" font-weight="700" fill="#92400e" text-anchor="middle">CB</text>
+<rect x="760.0" y="334" width="200" height="62" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="753.0" y="342" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<rect x="753.0" y="356" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<text x="860" y="361.85" font-size="9.4" font-weight="700" fill="#111111" text-anchor="middle">profile</text>
+<text x="860" y="375.15" font-size="9.4" fill="#111111" text-anchor="middle">Python - FastAPI</text>
+<path d="M 860,292 L 860,331" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr-dc2626)"/>
+<rect x="849" y="296" width="22" height="12" rx="3" fill="#fff2cc" stroke="#b45309" stroke-width="1"/>
+<text x="860" y="305" font-size="7.5" font-weight="700" fill="#92400e" text-anchor="middle">CB</text>
+<rect x="1000.0" y="334" width="200" height="62" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="993.0" y="342" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<rect x="993.0" y="356" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<text x="1100" y="361.85" font-size="9.4" font-weight="700" fill="#111111" text-anchor="middle">rating</text>
+<text x="1100" y="375.15" font-size="9.4" fill="#111111" text-anchor="middle">Go - net/http</text>
+<path d="M 1100,292 L 1100,331" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr-dc2626)"/>
+<rect x="1089" y="296" width="22" height="12" rx="3" fill="#fff2cc" stroke="#b45309" stroke-width="1"/>
+<text x="1100" y="305" font-size="7.5" font-weight="700" fill="#92400e" text-anchor="middle">CB</text>
+<rect x="1240.0" y="334" width="200" height="62" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="1233.0" y="342" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<rect x="1233.0" y="356" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<text x="1340" y="361.85" font-size="9.4" font-weight="700" fill="#111111" text-anchor="middle">reputation</text>
+<text x="1340" y="375.15" font-size="9.4" fill="#111111" text-anchor="middle">Go - net/http</text>
+<path d="M 1340,292 L 1340,331" fill="none" stroke="#dc2626" stroke-width="1.5" marker-end="url(#arr-dc2626)"/>
+<rect x="1329" y="296" width="22" height="12" rx="3" fill="#fff2cc" stroke="#b45309" stroke-width="1"/>
+<text x="1340" y="305" font-size="7.5" font-weight="700" fill="#92400e" text-anchor="middle">CB</text>
+<line x1="80" y1="318" x2="1490" y2="318" stroke="#0891b2" stroke-width="1.3" stroke-dasharray="5,3"/>
+<line x1="80" y1="318" x2="80" y2="333" stroke="#0891b2" stroke-width="1.2" stroke-dasharray="3,2"/>
+<line x1="320" y1="318" x2="320" y2="333" stroke="#0891b2" stroke-width="1.2" stroke-dasharray="3,2"/>
+<line x1="560" y1="318" x2="560" y2="333" stroke="#0891b2" stroke-width="1.2" stroke-dasharray="3,2"/>
+<line x1="800" y1="318" x2="800" y2="333" stroke="#0891b2" stroke-width="1.2" stroke-dasharray="3,2"/>
+<line x1="1040" y1="318" x2="1040" y2="333" stroke="#0891b2" stroke-width="1.2" stroke-dasharray="3,2"/>
+<line x1="1280" y1="318" x2="1280" y2="333" stroke="#0891b2" stroke-width="1.2" stroke-dasharray="3,2"/>
+<path d="M 1490,318 L 1490,248 L 1143,248" fill="none" stroke="#0891b2" stroke-width="1.4" stroke-dasharray="5,3" marker-end="url(#arr-0891b2)"/>
+<text x="1318" y="242" font-size="8" font-weight="700" fill="#0891b2" text-anchor="middle">Registro + healthcheck /health (7 servicios)</text>
+<path d="M 40,452 L 40,504 A 46.0,7 0 0,0 132,504 L 132,452 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<ellipse cx="86.0" cy="452" rx="46.0" ry="7" fill="#e6f4e5" stroke="#82b366" stroke-width="1.2"/>
+<text x="86" y="477.9" font-size="8.6" font-weight="700" fill="#111111" text-anchor="middle">auth-db</text>
+<text x="86" y="490.1" font-size="8.6" fill="#111111" text-anchor="middle">primario (PG 18)</text>
+<path d="M 148,452 L 148,504 A 46.0,7 0 0,0 240,504 L 240,452 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<ellipse cx="194.0" cy="452" rx="46.0" ry="7" fill="#e6f4e5" stroke="#82b366" stroke-width="1.2"/>
+<text x="194" y="477.9" font-size="8.6" font-weight="700" fill="#111111" text-anchor="middle">auth-db</text>
+<text x="194" y="490.1" font-size="8.6" fill="#111111" text-anchor="middle">réplica Hot Spare</text>
+<rect x="218" y="460" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="228" y="468.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<path d="M 132,482 L 145,482" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-1d4ed8)"/>
+<line x1="86" y1="396" x2="86" y2="445" stroke="#111111" stroke-width="1.3"/>
+<path d="M 280,452 L 280,504 A 46.0,7 0 0,0 372,504 L 372,452 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<ellipse cx="326.0" cy="452" rx="46.0" ry="7" fill="#e6f4e5" stroke="#82b366" stroke-width="1.2"/>
+<text x="326" y="477.9" font-size="8.6" font-weight="700" fill="#111111" text-anchor="middle">messages-db</text>
+<text x="326" y="490.1" font-size="8.6" fill="#111111" text-anchor="middle">primario (PostGIS)</text>
+<path d="M 388,452 L 388,504 A 46.0,7 0 0,0 480,504 L 480,452 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<ellipse cx="434.0" cy="452" rx="46.0" ry="7" fill="#e6f4e5" stroke="#82b366" stroke-width="1.2"/>
+<text x="434" y="477.9" font-size="8.6" font-weight="700" fill="#111111" text-anchor="middle">messages-db</text>
+<text x="434" y="490.1" font-size="8.6" fill="#111111" text-anchor="middle">réplica Hot Spare</text>
+<rect x="458" y="460" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="468" y="468.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<path d="M 372,482 L 385,482" fill="none" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-1d4ed8)"/>
+<line x1="326" y1="396" x2="326" y2="445" stroke="#111111" stroke-width="1.3"/>
+<text x="144" y="530" font-size="8" font-weight="700" fill="#1d4ed8" text-anchor="middle">Replicación WAL (streaming)</text>
+<text x="384" y="530" font-size="8" font-weight="700" fill="#1d4ed8" text-anchor="middle">Replicación WAL (streaming)</text>
+<path d="M 550,452 L 550,504 A 70.0,7 0 0,0 690,504 L 690,452 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<ellipse cx="620.0" cy="452" rx="70.0" ry="7" fill="#e6f4e5" stroke="#82b366" stroke-width="1.2"/>
+<text x="620" y="477.9" font-size="9.2" font-weight="700" fill="#111111" text-anchor="middle">network-db</text>
+<text x="620" y="490.1" font-size="9.2" fill="#111111" text-anchor="middle">MongoDB 8</text>
+<line x1="620" y1="396" x2="620" y2="445" stroke="#111111" stroke-width="1.3"/>
+<path d="M 760,452 L 760,504 A 46.0,7 0 0,0 852,504 L 852,452 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<ellipse cx="806.0" cy="452" rx="46.0" ry="7" fill="#e6f4e5" stroke="#82b366" stroke-width="1.2"/>
+<text x="806" y="477.9" font-size="8.8" font-weight="700" fill="#111111" text-anchor="middle">profile-db</text>
+<text x="806" y="490.1" font-size="8.8" fill="#111111" text-anchor="middle">PostgreSQL 18</text>
+<path d="M 868,452 L 868,504 A 46.0,7 0 0,0 960,504 L 960,452 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<ellipse cx="914.0" cy="452" rx="46.0" ry="7" fill="#e6f4e5" stroke="#82b366" stroke-width="1.2"/>
+<text x="914" y="477.9" font-size="8.8" font-weight="700" fill="#111111" text-anchor="middle">minio</text>
+<text x="914" y="490.1" font-size="8.8" fill="#111111" text-anchor="middle">MinIO S3</text>
+<line x1="806" y1="396" x2="806" y2="445" stroke="#111111" stroke-width="1.3"/>
+<line x1="914" y1="396" x2="914" y2="445" stroke="#111111" stroke-width="1.3"/>
+<path d="M 1030,452 L 1030,504 A 70.0,7 0 0,0 1170,504 L 1170,452 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<ellipse cx="1100.0" cy="452" rx="70.0" ry="7" fill="#e6f4e5" stroke="#82b366" stroke-width="1.2"/>
+<text x="1100" y="477.9" font-size="9.2" font-weight="700" fill="#111111" text-anchor="middle">rating-db</text>
+<text x="1100" y="490.1" font-size="9.2" fill="#111111" text-anchor="middle">PostgreSQL 18</text>
+<line x1="1100" y1="396" x2="1100" y2="445" stroke="#111111" stroke-width="1.3"/>
+<path d="M 1270,452 L 1270,504 A 70.0,7 0 0,0 1410,504 L 1410,452 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<ellipse cx="1340.0" cy="452" rx="70.0" ry="7" fill="#e6f4e5" stroke="#82b366" stroke-width="1.2"/>
+<text x="1340" y="477.9" font-size="9.2" font-weight="700" fill="#111111" text-anchor="middle">reputation-db</text>
+<text x="1340" y="490.1" font-size="9.2" fill="#111111" text-anchor="middle">PostgreSQL 18</text>
+<line x1="1340" y1="396" x2="1340" y2="445" stroke="#111111" stroke-width="1.3"/>
+<line x1="40" y1="560" x2="1450" y2="560" stroke="#111111" stroke-width="1.3" stroke-dasharray="4,3"/>
+<path d="M 240,364 L 250,364 L 250,560" fill="none" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<path d="M 480,364 L 490,364 L 490,560" fill="none" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<path d="M 720,364 L 730,364 L 730,560" fill="none" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<path d="M 960,364 L 970,364 L 970,560" fill="none" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<path d="M 1200,364 L 1210,364 L 1210,560" fill="none" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<path d="M 1440,364 L 1450,364 L 1450,560" fill="none" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<rect x="610" y="590" width="240" height="62" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.2"/>
+<rect x="603" y="598" width="14" height="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.1"/>
+<rect x="603" y="612" width="14" height="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.1"/>
+<text x="730" y="611.2" font-size="9.2" font-weight="700" fill="#111111" text-anchor="middle">broker: rabbitmq-lb</text>
+<text x="730" y="624.5" font-size="9.2" fill="#111111" text-anchor="middle">HAProxy TCP :5672 (alias rabbitmq)</text>
+<text x="730" y="637.8" font-size="9.2" fill="#111111" text-anchor="middle">Exchange: geopicto.events</text>
+<rect x="826" y="594" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="836" y="602.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<line x1="730" y1="560" x2="730" y2="590" stroke="#111111" stroke-width="1.3" stroke-dasharray="4,3"/>
+<rect x="560" y="676" width="340" height="80" rx="6" fill="none" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="6,3"/>
+<text x="730" y="750" font-size="8.2" font-weight="700" fill="#1d4ed8" text-anchor="middle">Clúster RabbitMQ 4 · Quorum Queues (Raft, tolera 1 nodo caído)</text>
+<rect x="578" y="688" width="92" height="42" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.2"/>
+<rect x="571" y="696" width="14" height="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.1"/>
+<rect x="571" y="710" width="14" height="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.1"/>
+<text x="624" y="705.85" font-size="8.8" font-weight="700" fill="#111111" text-anchor="middle">rabbitmq-1</text>
+<text x="624" y="719.15" font-size="8.8" fill="#111111" text-anchor="middle">RabbitMQ 4</text>
+<rect x="646" y="692" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="656" y="700.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<line x1="730" y1="652" x2="624" y2="686" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<rect x="686" y="688" width="92" height="42" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.2"/>
+<rect x="679" y="696" width="14" height="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.1"/>
+<rect x="679" y="710" width="14" height="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.1"/>
+<text x="732" y="705.85" font-size="8.8" font-weight="700" fill="#111111" text-anchor="middle">rabbitmq-2</text>
+<text x="732" y="719.15" font-size="8.8" fill="#111111" text-anchor="middle">RabbitMQ 4</text>
+<rect x="754" y="692" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="764" y="700.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<line x1="730" y1="652" x2="732" y2="686" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<rect x="794" y="688" width="92" height="42" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.2"/>
+<rect x="787" y="696" width="14" height="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.1"/>
+<rect x="787" y="710" width="14" height="8" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.1"/>
+<text x="840" y="705.85" font-size="8.8" font-weight="700" fill="#111111" text-anchor="middle">rabbitmq-3</text>
+<text x="840" y="719.15" font-size="8.8" fill="#111111" text-anchor="middle">RabbitMQ 4</text>
+<rect x="862" y="692" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="872" y="700.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<line x1="730" y1="652" x2="840" y2="686" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<rect x="40" y="800" width="190" height="64" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="33" y="808" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<rect x="33" y="822" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<text x="135" y="822.2" font-size="9.8" font-weight="700" fill="#111111" text-anchor="middle">realtime</text>
+<text x="135" y="835.5" font-size="9.8" fill="#111111" text-anchor="middle">Elixir 1.18 - Bandit</text>
+<text x="135" y="848.8" font-size="9.8" fill="#111111" text-anchor="middle">(Difusión WebSocket)</text>
+<rect x="310" y="800" width="200" height="64" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="303" y="808" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<rect x="303" y="822" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<text x="410" y="822.2" font-size="9.8" font-weight="700" fill="#111111" text-anchor="middle">moderation</text>
+<text x="410" y="835.5" font-size="9.8" fill="#111111" text-anchor="middle">Python - FastAPI</text>
+<text x="410" y="848.8" font-size="9.8" fill="#111111" text-anchor="middle">(Reglas YAML)</text>
+<rect x="930" y="800" width="200" height="64" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
+<rect x="923" y="808" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<rect x="923" y="822" width="14" height="8" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.1"/>
+<text x="1030" y="822.2" font-size="9.8" font-weight="700" fill="#111111" text-anchor="middle">email</text>
+<text x="1030" y="835.5" font-size="9.8" fill="#111111" text-anchor="middle">Python - FastAPI</text>
+<text x="1030" y="848.8" font-size="9.8" fill="#111111" text-anchor="middle">(Jinja2 + SMTP + DLQ)</text>
+<rect x="1180" y="806" width="130" height="52" fill="#f5f5f5" stroke="#666666" stroke-width="1.2"/>
+<rect x="1173" y="814" width="14" height="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.1"/>
+<rect x="1173" y="828" width="14" height="8" fill="#f5f5f5" stroke="#666666" stroke-width="1.1"/>
+<text x="1245" y="828.85" font-size="9.5" font-weight="700" fill="#111111" text-anchor="middle">mailpit</text>
+<text x="1245" y="842.15" font-size="9.5" fill="#111111" text-anchor="middle">SMTP Dev (:1025)</text>
+<line x1="1130" y1="832" x2="1177" y2="832" stroke="#555555" stroke-width="1.3" marker-end="url(#arr-111111)"/>
+<text x="1154" y="826" font-size="8" fill="#333333" text-anchor="middle">SMTP</text>
+<line x1="190" y1="560" x2="190" y2="800" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<line x1="410" y1="560" x2="410" y2="800" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<line x1="1030" y1="560" x2="1030" y2="800" stroke="#111111" stroke-width="1.2" stroke-dasharray="4,3"/>
+<path d="M 340,930 L 340,982 A 70.0,7 0 0,0 480,982 L 480,930 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<ellipse cx="410.0" cy="930" rx="70.0" ry="7" fill="#e6f4e5" stroke="#82b366" stroke-width="1.2"/>
+<text x="410" y="955.9" font-size="9.2" font-weight="700" fill="#111111" text-anchor="middle">moderation-db</text>
+<text x="410" y="968.1" font-size="9.2" fill="#111111" text-anchor="middle">PostgreSQL 18</text>
+<line x1="410" y1="864" x2="410" y2="923" stroke="#111111" stroke-width="1.3"/>
+<path d="M 960,930 L 960,982 A 70.0,7 0 0,0 1100,982 L 1100,930 Z" fill="#d5e8d4" stroke="#82b366" stroke-width="1.2"/>
+<ellipse cx="1030.0" cy="930" rx="70.0" ry="7" fill="#e6f4e5" stroke="#82b366" stroke-width="1.2"/>
+<text x="1030" y="955.9" font-size="9.2" font-weight="700" fill="#111111" text-anchor="middle">email-db</text>
+<text x="1030" y="968.1" font-size="9.2" fill="#111111" text-anchor="middle">PostgreSQL 18</text>
+<line x1="1030" y1="864" x2="1030" y2="923" stroke="#111111" stroke-width="1.3"/>
+<path d="M 50,930 L 50,990 A 90.0,7 0 0,0 230,990 L 230,930 Z" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.2"/>
+<ellipse cx="140.0" cy="930" rx="90.0" ry="7" fill="#fff2e0" stroke="#d79b00" stroke-width="1.2"/>
+<text x="140" y="953.8" font-size="8.6" font-weight="700" fill="#111111" text-anchor="middle">redis (Redis 7)</text>
+<text x="140" y="966" font-size="8.6" fill="#111111" text-anchor="middle">DB0 WS · DB1 Rate Limit / Lista Negra</text>
+<text x="140" y="978.2" font-size="8.6" fill="#111111" text-anchor="middle">DB2 caché geoespacial</text>
+<rect x="208" y="938" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="218" y="946.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<line x1="135" y1="864" x2="135" y2="923" stroke="#111111" stroke-width="1.3"/>
+<path d="M 626,206 L 18,206 L 18,832 L 37,832" fill="none" stroke="#16a34a" stroke-width="1.6" marker-end="url(#arr-16a34a)"/>
+<rect x="6" y="420" width="16" height="140" fill="#ffffff"/>
+<text x="17" y="490" font-size="8.8" font-weight="700" fill="#15803d" text-anchor="middle" transform="rotate(-90 17,490)">Proxy WS (Ticket + Upgrade)</text>
+<path d="M 40,378 L 29,378 L 29,972 L 47,972" fill="none" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-c2410c)"/>
+<rect x="21" y="620" width="16" height="110" fill="#ffffff"/>
+<text x="32" y="675" font-size="8.2" font-weight="700" fill="#c2410c" text-anchor="middle" transform="rotate(-90 32,675)">Revocar Sesión (sid)</text>
+<path d="M 890,214 L 1462,214 L 1462,1120 L 140,1120 L 140,1000" fill="none" stroke="#c2410c" stroke-width="1.6" stroke-dasharray="5,3" marker-end="url(#arr-c2410c)"/>
+<rect x="520" y="1110" width="360" height="16" fill="#ffffff"/>
+<text x="700" y="1122" font-size="8.8" font-weight="700" fill="#c2410c" text-anchor="middle">RESP (Token Bucket Rate Limit y Lista Negra JWT, DB1)</text>
+<path d="M 280,384 L 262,384 L 262,955 L 233,955" fill="none" stroke="#a16207" stroke-width="1.6" stroke-dasharray="6,3" marker-end="url(#arr-a16207)"/>
+<rect x="254" y="640" width="16" height="132" fill="#ffffff"/>
+<text x="265" y="706" font-size="8.4" font-weight="700" fill="#a16207" text-anchor="middle" transform="rotate(-90 265,706)">RESP Cache-Aside (DB 2)</text>
+<rect x="1110" y="884" width="340" height="226" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
+<text x="1124" y="904" font-size="11" font-weight="700" fill="#111111" text-anchor="start">Conectores (Prototipo 4)</text>
+<line x1="1124" y1="924.0" x2="1190" y2="924.0" stroke="#7e22ce" stroke-width="1.8" marker-end="url(#arr-7e22ce)"/>
+<text x="1202" y="927.5" font-size="9" fill="#111111" text-anchor="start">HTTPS (TLS 1.2/1.3 Externo)</text>
+<line x1="1124" y1="939.5" x2="1190" y2="939.5" stroke="#0f766e" stroke-width="1.8" marker-end="url(#arr-0f766e)"/>
+<text x="1202" y="943" font-size="9" fill="#111111" text-anchor="start">HTTP Interno (REST y GraphQL)</text>
+<line x1="1124" y1="955.0" x2="1190" y2="955.0" stroke="#dc2626" stroke-width="1.8" marker-end="url(#arr-dc2626)"/>
+<text x="1202" y="958.5" font-size="9" fill="#111111" text-anchor="start">REST (HTTP Interno)</text>
+<line x1="1124" y1="970.5" x2="1190" y2="970.5" stroke="#2563eb" stroke-width="1.8" marker-end="url(#arr-2563eb)"/>
+<text x="1202" y="974" font-size="9" fill="#111111" text-anchor="start">GraphQL (HTTP Interno)</text>
+<line x1="1124" y1="986.0" x2="1190" y2="986.0" stroke="#16a34a" stroke-width="1.8" marker-end="url(#arr-16a34a)"/>
+<text x="1202" y="989.5" font-size="9" fill="#111111" text-anchor="start">WSS (TLS Externo) / WS (Interno)</text>
+<line x1="1124" y1="1001.5" x2="1190" y2="1001.5" stroke="#c2410c" stroke-width="1.8" stroke-dasharray="4,3" marker-end="url(#arr-c2410c)"/>
+<text x="1202" y="1005" font-size="9" fill="#111111" text-anchor="start">Seguridad Redis (Rate Limit / Lista Negra)</text>
+<line x1="1124" y1="1017.0" x2="1190" y2="1017.0" stroke="#a16207" stroke-width="1.8" stroke-dasharray="6,3" marker-end="url(#arr-a16207)"/>
+<text x="1202" y="1020.5" font-size="9" fill="#111111" text-anchor="start">Cache-Aside RESP (Redis DB 2)</text>
+<line x1="1124" y1="1032.5" x2="1190" y2="1032.5" stroke="#0891b2" stroke-width="1.8" stroke-dasharray="5,3" marker-end="url(#arr-0891b2)"/>
+<text x="1202" y="1036" font-size="9" fill="#111111" text-anchor="start">Registro / healthcheck / lb:// (Consul)</text>
+<line x1="1124" y1="1048.0" x2="1190" y2="1048.0" stroke="#1d4ed8" stroke-width="1.8" marker-end="url(#arr-1d4ed8)"/>
+<text x="1202" y="1051.5" font-size="9" fill="#111111" text-anchor="start">Replicación WAL primario → Hot Spare</text>
+<line x1="1124" y1="1063.5" x2="1190" y2="1063.5" stroke="#111111" stroke-width="1.8" stroke-dasharray="4,3"/>
+<text x="1202" y="1067" font-size="9" fill="#111111" text-anchor="start">Conector Broker (AMQP)</text>
+<line x1="1124" y1="1079.0" x2="1190" y2="1079.0" stroke="#111111" stroke-width="1.8"/>
+<text x="1202" y="1082.5" font-size="9" fill="#111111" text-anchor="start">Conector Base de Datos / Almacenamiento</text>
+<rect x="1146" y="1091" width="22" height="12" rx="3" fill="#fff2cc" stroke="#b45309" stroke-width="1"/>
+<text x="1157" y="1100" font-size="7.5" font-weight="700" fill="#92400e" text-anchor="middle">CB</text>
+<text x="1202" y="1100" font-size="9" fill="#111111" text-anchor="start">Circuit Breaker en el conector (→ fallback 503)</text>
+<rect x="1378" y="892" width="20" height="11" rx="3" fill="#0f766e"/>
+<text x="1388" y="900.5" font-size="7.5" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
+<text x="1402" y="901" font-size="8" fill="#111111" text-anchor="start">nuevo en P4</text>
+</svg>
