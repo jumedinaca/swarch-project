@@ -45,6 +45,12 @@ spring:
               filters:
                 - RateLimit=nearby
                 - StripPrefix=1
+                # Rel 4: ultimo filtro, solo envuelve la llamada al servicio.
+                - name: CircuitBreaker
+                  args:
+                    name: messages-nearby
+                    fallbackUri: forward:/fallback/messages-nearby
+                    statusCodes: 502,503,504
 
             # Publicar mensaje: escritura + evento en RabbitMQ + moderacion.
             # Limite moderado por usuario (RateLimit va despues de JwtAuth).
@@ -57,6 +63,12 @@ spring:
                 - StripPrefix=1
                 - JwtAuth
                 - RateLimit=message-write
+                # Rel 4: ultimo filtro, solo envuelve la llamada al servicio.
+                - name: CircuitBreaker
+                  args:
+                    name: messages-create
+                    fallbackUri: forward:/fallback/messages-create
+                    statusCodes: 502,503,504
 
             - id: messages-protected
               uri: ${MESSAGES_SERVICE_URL:lb://messages}
@@ -75,6 +87,12 @@ spring:
               filters:
                 - StripPrefix=2
                 - JwtAuth
+                # Rel 4: ultimo filtro, solo envuelve la llamada al servicio.
+                - name: CircuitBreaker
+                  args:
+                    name: network-graphql
+                    fallbackUri: forward:/fallback/network-graphql
+                    statusCodes: 502,503,504
 
             # Avatares: publicos porque las etiquetas <img> no envian el JWT.
             # Va antes de "profiles-protected", que matchea el resto de /api/profiles/**.
@@ -93,6 +111,12 @@ spring:
               filters:
                 - StripPrefix=1
                 - JwtAuth
+                # Rel 4: ultimo filtro, solo envuelve la llamada al servicio.
+                - name: CircuitBreaker
+                  args:
+                    name: profiles
+                    fallbackUri: forward:/fallback/profiles
+                    statusCodes: 502,503,504
 
             # Calificar / quitar calificacion: limite moderado por usuario.
             # (POST /api/ratings/messages/batch es una lectura y no se limita.)
@@ -105,6 +129,12 @@ spring:
                 - StripPrefix=1
                 - JwtAuth
                 - RateLimit=rating-write
+                # Rel 4: ultimo filtro, solo envuelve la llamada al servicio.
+                - name: CircuitBreaker
+                  args:
+                    name: rating
+                    fallbackUri: forward:/fallback/rating
+                    statusCodes: 502,503,504
 
             # Servicio de calificaciones (likes/dislikes sobre mensajes).
             # /api/ratings/** -> /ratings/**. Exige JWT.
@@ -115,6 +145,12 @@ spring:
               filters:
                 - StripPrefix=1
                 - JwtAuth
+                # Rel 4: ultimo filtro, solo envuelve la llamada al servicio.
+                - name: CircuitBreaker
+                  args:
+                    name: rating
+                    fallbackUri: forward:/fallback/rating
+                    statusCodes: 502,503,504
 
             # Servicio de reputacion y niveles de explorador.
             # /api/reputation/** -> /reputation/**. Exige JWT.
@@ -125,6 +161,12 @@ spring:
               filters:
                 - StripPrefix=1
                 - JwtAuth
+                # Rel 4: ultimo filtro, solo envuelve la llamada al servicio.
+                - name: CircuitBreaker
+                  args:
+                    name: reputation
+                    fallbackUri: forward:/fallback/reputation
+                    statusCodes: 502,503,504
 
             # Emision de tickets efimeros para autenticar el WebSocket.
             # POST /api/socket/tickets -> POST /tickets. Exige JWT.
@@ -258,11 +300,76 @@ jwt:
   # Valor exigido en el claim "iss": solo se aceptan tokens del servicio de autenticacion.
   issuer: ${JWT_ISSUER:geopicto-auth}
 
+# P4 Circuit Breaker Pattern (Rel 4). Cada ruta critica lleva el filtro
+# CircuitBreaker con un disyuntor por servicio (ver routes). Por disyuntor:
+#   CLOSED    -> las llamadas pasan. Se mira una ventana de las ultimas 10.
+#   OPEN      -> si >= 50 % fallaron (error, timeout, 502/503/504) o tardaron
+#                mas de 2 s, se deja de llamar al servicio durante 10 s y se
+#                responde el fallback local (/fallback/<nombre>) al instante.
+#   HALF_OPEN -> pasados los 10 s se dejan pasar 3 llamadas de prueba: si van
+#                bien vuelve a CLOSED; si no, vuelve a OPEN.
+# El estado es local a cada replica del gateway (gateway-1, gateway-2).
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        sliding-window-type: COUNT_BASED
+        sliding-window-size: 10
+        # Sin este minimo (100 por defecto) el disyuntor no abriria nunca con
+        # una ventana de 10 llamadas.
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        slow-call-duration-threshold: 2s
+        slow-call-rate-threshold: 50
+        wait-duration-in-open-state: ${CIRCUIT_BREAKER_OPEN_WAIT:10s}
+        permitted-number-of-calls-in-half-open-state: 3
+        # Pasa a HALF_OPEN por si solo, sin esperar a la siguiente peticion.
+        automatic-transition-from-open-to-half-open-enabled: true
+        # Un servicio caido no debe marcar unhealthy al gateway (Docker lo
+        # reiniciaria y Nginx lo sacaria del pool): el fallback ya lo cubre.
+        register-health-indicator: false
+    instances:
+      messages-nearby:
+        base-config: default
+      messages-create:
+        base-config: default
+      network-graphql:
+        base-config: default
+      profiles:
+        base-config: default
+      rating:
+        base-config: default
+      reputation:
+        base-config: default
+  # Tiempo maximo por llamada: un servicio colgado responde el fallback en este
+  # tiempo y no a los 60 s del proxy_read_timeout de Nginx.
+  timelimiter:
+    configs:
+      default:
+        timeout-duration: ${CIRCUIT_BREAKER_TIMEOUT:3s}
+    instances:
+      messages-nearby:
+        base-config: default
+      messages-create:
+        base-config: default
+      network-graphql:
+        base-config: default
+      # La subida de avatares (hasta 5 MB) y su procesamiento tardan mas.
+      profiles:
+        timeout-duration: ${CIRCUIT_BREAKER_PROFILES_TIMEOUT:15s}
+      rating:
+        base-config: default
+      reputation:
+        base-config: default
+
 management:
   endpoints:
     web:
       exposure:
-        include: health
+        # circuitbreakers: estado de cada disyuntor (CLOSED/OPEN/HALF_OPEN).
+        # El actuator no se publica: Nginx solo enruta /api. Se consulta desde
+        # dentro del contenedor (scripts/test-circuit-breaker.mjs).
+        include: health, circuitbreakers
   # Redis caido no debe marcar el gateway como unhealthy: el rate limit es fail-open.
   health:
     redis:
