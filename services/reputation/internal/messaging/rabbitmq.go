@@ -58,6 +58,16 @@ func (r *RabbitMQConnection) Connect() error {
 		return fmt.Errorf("failed to declare exchange: %w", err)
 	}
 
+	// Cierra la conexion anterior antes de reemplazarla: en una reconexion por
+	// caida de nodo el canal viejo ya esta cerrado, pero si el cierre fue solo
+	// de canal la conexion TCP seguiria abierta.
+	if r.channel != nil {
+		_ = r.channel.Close()
+	}
+	if r.conn != nil {
+		_ = r.conn.Close()
+	}
+
 	r.conn = conn
 	r.channel = ch
 	r.closed = false
@@ -79,7 +89,8 @@ func (r *RabbitMQConnection) ExchangeName() string {
 func (r *RabbitMQConnection) IsHealthy() bool {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
-	return r.conn != nil && !r.conn.IsClosed()
+	return r.conn != nil && !r.conn.IsClosed() &&
+		r.channel != nil && !r.channel.IsClosed()
 }
 
 func (r *RabbitMQConnection) Close() {
