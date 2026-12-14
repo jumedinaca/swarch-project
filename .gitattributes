@@ -6,3 +6,6 @@
 nginx/**        text eol=lf
 Dockerfile      text eol=lf
 *.Dockerfile    text eol=lf
+# Configuracion montada en contenedores Linux (clúster RabbitMQ, replicacion).
+scripts/rabbitmq-cluster/** text eol=lf
+scripts/db-replication/**   text eol=lf
