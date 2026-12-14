@@ -25,8 +25,9 @@
 # Uso (con el sistema levantado: docker compose up --build --wait):
 #   ./scripts/test-service-discovery.sh
 #
-# Si auth tiene una sola instancia, crea una segunda con --scale y la elimina al
-# terminar. Si ya hay replicas, usa las existentes.
+# En P4 auth corre con dos replicas fijas (auth-1/auth-2, Cluster Pattern). Si
+# al arrancar falta alguna, este script las levanta y al terminar restaura el
+# estado normal de dos replicas; si ya estan ambas, usa las existentes.
 #
 # Codigo de salida: 0 solo si todas las verificaciones dan OK.
 # Requiere: bash, curl, docker compose.
@@ -73,8 +74,8 @@ cleanup() {
   (( consul_down )) && docker compose start consul >/dev/null 2>&1
   (( victim_down )) && docker start "$victim" >/dev/null 2>&1
   if (( scaled )); then
-    printf '\n%sEliminando la replica temporal de %s...%s\n' "$YELLOW" "$TARGET" "$RESET"
-    docker compose up -d --no-deps --no-recreate --scale "$TARGET=1" "$TARGET" >/dev/null 2>&1
+    printf '\n%sRestaurando las 2 replicas de %s...%s\n' "$YELLOW" "$TARGET" "$RESET"
+    docker compose up -d --no-deps --no-recreate auth-1 auth-2 >/dev/null 2>&1
   fi
   rm -rf "$TMP"
 }
@@ -211,9 +212,9 @@ check_route socket-gateway POST "/api/socket/tickets"
 section "3. Una replica nueva entra sola al balanceo"
 # -----------------------------------------------------------------------------
 if (( $(passing_of "$TARGET" | wc -l) < 2 )); then
-  info "solo hay una instancia de $TARGET: se crea una replica temporal"
+  info "faltan replicas de $TARGET: se garantizan auth-1 y auth-2"
   scaled=1
-  docker compose up -d --no-deps --no-recreate --scale "$TARGET=2" "$TARGET" >/dev/null 2>&1
+  docker compose up -d --no-deps --no-recreate auth-1 auth-2 >/dev/null 2>&1
 fi
 deadline=$((SECONDS + 90))
 while (( $(passing_of "$TARGET" | wc -l) < 2 && SECONDS < deadline )); do sleep 1; done
