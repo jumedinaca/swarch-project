@@ -17,14 +17,13 @@ git pull
 ```
 
 - Debe mostrar `integration` (o `main` si el equipo ya cerró el merge final).
-- Verifica que tienes las dos gráficas de recursos para el contraste **P3 (sin patrón)** vs. **P4 (con patrón)**:
+- Verifica que tienes las gráficas de recursos para el contraste **P3 (sin patrón)** vs. **P4 (con patrón, mismo host Apple M5)**:
 
 ```bash
 ls -lh performance/results/p3-hardened/charts/05_resources_cpu_ram_top.png \
-       performance/results/p4-redesigned/charts/05_resources_cpu_ram_top.png
+       performance/results/p4-m5/charts/05_resources_cpu_ram_top.png \
+       performance/results/p4-m5/charts/06_p3_vs_p4_performance_comparison.png
 ```
-
-> **Nota importante:** Al momento de crear esta guía, `performance/results/p3-hardened/charts/05_resources_cpu_ram_top.png` ya está en el repositorio, pero `performance/results/p4-redesigned/` todavía no había sido subido al remoto. Si el `ls` dice que no existe `p4-redesigned`, haz `git pull` cuando tu compañero haga `push` o pídele que te pase esa imagen directamente y guárdala en `performance/results/p4-redesigned/charts/05_resources_cpu_ram_top.png`.
 
 ### Paso 1.2 — Verificar certificados TLS locales
 
@@ -70,7 +69,7 @@ Debe responder `ok` (HTTP 200).
 1. **Abre las dos gráficas comparativas** en Vista Previa (*Preview*) para tenerlas a un `Cmd + Tab`:
    ```bash
    open performance/results/p3-hardened/charts/05_resources_cpu_ram_top.png \
-        performance/results/p4-redesigned/charts/05_resources_cpu_ram_top.png
+        performance/results/p4-m5/charts/05_resources_cpu_ram_top.png
    ```
 2. **Prepara la terminal:**
    - Aumenta la fuente (`Cmd + +` varias veces, ~18–20 pt) para que el salón lea la salida sin esfuerzo.
@@ -113,12 +112,12 @@ node scripts/test-cache-aside.mjs --insecure
 | `OK aislamiento Redis DB 2: N claves geo:* en DB 2 y 0 en DB 0/DB 1` | Aislamiento estricto: la caché no interfiere con DB 0 (tiempo real) ni DB 1 (seguridad S4/S5). |
 
 #### `1:45 – 2:15` · Cerrar con Respuesta y Medida de Respuesta
-Muestra la gráfica **`p4-redesigned/charts/05_resources_cpu_ram_top.png`** y concluye:
+Muestra la gráfica **`p4-m5/charts/05_resources_cpu_ram_top.png`** y concluye:
 - **Respuesta:** Las lecturas calientes se sirven desde Redis DB 2 sin tocar PostGIS y las respuestas viajan acotadas y comprimidas.
-- **Medida de la respuesta (P3 vs. P4 en `p4-redesigned`):**
-  - `messages-db-primary`: **646,9 % → 129,8 % CPU pico** y **4,8 GB → 104 MB** de red.
-  - Payload medio: **302,1 KB → 27,4 KB**.
-  - *Throughput* máximo bajo estrés: **335,6 → 634,25 req/s (+89 %)**.
+- **Medida de la respuesta (P3 vs. P4 en el mismo equipo Apple M5, `p4-m5`):**
+  - `messages-db-primary`: **646,9 % → 136,5 % CPU pico** (−79 %) y **4,8 GB → 137 MB** TX de red (−97 %).
+  - Tráfico TX en `reverse-proxy`: **9,4 GB → 377 MB** (−96 %).
+  - Latencia `p95` a 250 VUs: **1,09 s → 308 ms** (−72 %).
 
 ---
 
@@ -181,7 +180,7 @@ node scripts/test-circuit-breaker.mjs --insecure --service reputation --fault pa
 # Antes de empezar (verificar 35/35 contenedores)
 docker compose ps
 open performance/results/p3-hardened/charts/05_resources_cpu_ram_top.png \
-     performance/results/p4-redesigned/charts/05_resources_cpu_ram_top.png
+     performance/results/p4-m5/charts/05_resources_cpu_ram_top.png
 
 # Demo 1 (0:45 - 1:45): Rendimiento y Escalabilidad — Cache-Aside + LIMIT + Gzip
 node scripts/test-cache-aside.mjs --insecure
