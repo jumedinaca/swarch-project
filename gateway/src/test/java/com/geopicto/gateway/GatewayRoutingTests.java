@@ -193,6 +193,35 @@ class GatewayRoutingTests {
     }
 
     @Test
+    void interopEventsIsForwardedWithUserIdAndCloudEventsContentType() throws InterruptedException {
+        UUID userId = UUID.randomUUID();
+        String bearer = "Bearer " + token(userId.toString(), inOneHour());
+
+        client.post().uri("/api/interop/events")
+                .header(HttpHeaders.AUTHORIZATION, bearer)
+                .header(HttpHeaders.CONTENT_TYPE, "application/cloudevents+json")
+                .bodyValue("{\"specversion\":\"1.0\",\"id\":\"evt-1\"}")
+                .exchange()
+                .expectStatus().isOk();
+
+        RecordedRequest forwarded = takeForwarded();
+        assertThat(forwarded.getPath()).isEqualTo("/interop/events");
+        assertThat(forwarded.getMethod()).isEqualTo("POST");
+        assertThat(forwarded.getHeader("X-User-ID")).isEqualTo(userId.toString());
+        assertThat(forwarded.getHeader(HttpHeaders.AUTHORIZATION)).isEqualTo(bearer);
+        assertThat(forwarded.getHeader(HttpHeaders.CONTENT_TYPE)).startsWith("application/cloudevents+json");
+        assertThat(forwarded.getBody().readString(StandardCharsets.UTF_8)).contains("\"specversion\":\"1.0\"");
+    }
+
+    @Test
+    void interopEventsWithoutTokenIsRejected() {
+        expectUnauthorized(client.post().uri("/api/interop/events")
+                .header(HttpHeaders.CONTENT_TYPE, "application/cloudevents+json")
+                .bodyValue("{\"specversion\":\"1.0\"}")
+                .exchange(), "Missing or invalid Authorization header");
+    }
+
+    @Test
     void socketTicketsIsForwardedWithUserIdAndStripsTwoPrefixes() throws InterruptedException {
         UUID userId = UUID.randomUUID();
         String bearer = "Bearer " + token(userId.toString(), inOneHour());

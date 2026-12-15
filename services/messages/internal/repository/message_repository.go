@@ -19,7 +19,7 @@ type MessageRepository interface {
 	Update(ctx context.Context, id uuid.UUID, message *domain.Message) (*domain.Message, error)
 	Delete(ctx context.Context, id uuid.UUID) (*domain.Message, error)
 	GetByID(ctx context.Context, id uuid.UUID) (*domain.Message, error)
-	GetNearby(ctx context.Context, latitude float64, longitude float64, radius float64) ([]*domain.Message, error)
+	GetNearby(ctx context.Context, latitude float64, longitude float64, radius float64, limit int32) ([]*domain.Message, error)
 	ApplyModerationDecision(
 		ctx context.Context,
 		id uuid.UUID,
@@ -160,12 +160,14 @@ func (r *postgresMessageRepository) GetNearby(
 	latitude float64,
 	longitude float64,
 	radius float64,
+	limit int32,
 ) ([]*domain.Message, error) {
 
 	rows, err := r.queries.GetNearbyMessages(ctx, sqlc.GetNearbyMessagesParams{
-		Latitude:  latitude,
-		Longitude: longitude,
-		Radius:    radius,
+		Latitude:   latitude,
+		Longitude:  longitude,
+		Radius:     radius,
+		LimitCount: limit,
 	})
 	if err != nil {
 		return nil, fmt.Errorf("error getting nearby messages: %w", err)

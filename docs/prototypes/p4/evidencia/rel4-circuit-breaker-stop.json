@@ -1,0 +1,54 @@
+{
+  "runId": "cbmxnb32ft",
+  "service": "reputation",
+  "fault": "stop",
+  "phases": {
+    "baseline": {
+      "status": 200,
+      "states": {
+        "gateway-1": "CLOSED",
+        "gateway-2": "CLOSED"
+      }
+    },
+    "opening": {
+      "requests": 10,
+      "slowestMs": 1930.3374999999996,
+      "reasons": {
+        "unavailable": 10
+      },
+      "states": {
+        "gateway-1": "OPEN",
+        "gateway-2": "OPEN"
+      }
+    },
+    "open": {
+      "requests": 40,
+      "gatewayP50Ms": 7,
+      "gatewayP95Ms": 17,
+      "gatewayFloorP50Ms": 3,
+      "clientP50Ms": 8.566899999999805,
+      "clientP95Ms": 18.77430000000095,
+      "otherRoutes": {
+        "nearby": 200,
+        "profile": 200
+      }
+    },
+    "recovery": {
+      "seconds": 7.6,
+      "transitions": {
+        "gateway-1": [
+          "OPEN",
+          "HALF_OPEN",
+          "CLOSED"
+        ],
+        "gateway-2": [
+          "OPEN",
+          "HALF_OPEN",
+          "CLOSED"
+        ]
+      },
+      "recovered": true
+    }
+  },
+  "failures": 0
+}

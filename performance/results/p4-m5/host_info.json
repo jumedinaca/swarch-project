@@ -1,0 +1,68 @@
+{
+  "captured_at_utc": "2026-12-15T03:26:04.999968+00:00",
+  "run_label": "p4-m5",
+  "git_branch": "perf/p4-m5-benchmark",
+  "git_commit": "3582288",
+  "target": {
+    "base_url": "https://localhost",
+    "protocol": "HTTPS",
+    "reverse_proxy_detected": true,
+    "rate_limit_mode": "disabled",
+    "compose_project": "geopicto"
+  },
+  "host": {
+    "os": "Darwin 27.2.0",
+    "arch": "arm64",
+    "cpu_model": "Apple M5",
+    "cpu_cores_logical": 10,
+    "ram_total_gb": 16.0
+  },
+  "docker_engine": {
+    "version": "Docker version 29.10.1, build c48360f",
+    "allocated_cpus": 10,
+    "allocated_ram_gb": 7.75,
+    "active_containers_count": 35,
+    "active_containers": [
+      "geopicto-auth-1-1",
+      "geopicto-auth-2-1",
+      "geopicto-auth-db-primary-1",
+      "geopicto-auth-db-replica-1",
+      "geopicto-consul-1",
+      "geopicto-email-1",
+      "geopicto-email-db-1",
+      "geopicto-frontend-1",
+      "geopicto-gateway-1-1",
+      "geopicto-gateway-2-1",
+      "geopicto-mailpit-1",
+      "geopicto-messages-1-1",
+      "geopicto-messages-2-1",
+      "geopicto-messages-db-primary-1",
+      "geopicto-messages-db-replica-1",
+      "geopicto-minio-1",
+      "geopicto-moderation-1",
+      "geopicto-moderation-db-1",
+      "geopicto-network-1-1",
+      "geopicto-network-2-1",
+      "geopicto-network-db-1",
+      "geopicto-profile-1",
+      "geopicto-profile-db-1",
+      "geopicto-profile-web-1",
+      "geopicto-rabbitmq-1-1",
+      "geopicto-rabbitmq-2-1",
+      "geopicto-rabbitmq-3-1",
+      "geopicto-rabbitmq-lb-1",
+      "geopicto-rating-1",
+      "geopicto-rating-db-1",
+      "geopicto-redis-1",
+      "geopicto-reputation-1",
+      "geopicto-reputation-db-1",
+      "geopicto-reverse-proxy-1",
+      "geopicto-socket-gateway-1"
+    ]
+  },
+  "tools": {
+    "k6": "k6 v2.4.0 (commit/devel, go1.27.4, darwin/arm64)",
+    "node": "v20.20.2",
+    "python": "3.14.7"
+  }
+}

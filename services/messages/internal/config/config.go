@@ -22,6 +22,13 @@ type Config struct {
 	PendingSweepInterval time.Duration
 	FailOpen             bool
 	FailClosed           bool
+
+	RedisURL           string
+	CacheEnabled       bool
+	CacheNearbyTTL     time.Duration
+	RedisTimeout       time.Duration
+	DefaultNearbyLimit int32
+	MaxNearbyLimit     int32
 }
 
 func Load() (*Config, error) {
@@ -64,6 +71,29 @@ func Load() (*Config, error) {
 	// FAIL_CLOSED tiene prioridad si ambas variables quedan activas.
 	failOpen := envBool("FAIL_OPEN", !failClosed)
 
+	redisURL := os.Getenv("REDIS_URL")
+	cacheEnabled := envBool("CACHE_ENABLED", true)
+
+	cacheNearbyTTL := time.Duration(envInt("CACHE_NEARBY_TTL_SECONDS", 20)) * time.Second
+	if cacheNearbyTTL <= 0 {
+		return nil, fmt.Errorf("CACHE_NEARBY_TTL_SECONDS must be greater than zero")
+	}
+
+	redisTimeout := time.Duration(envInt("REDIS_TIMEOUT_MS", 250)) * time.Millisecond
+	if redisTimeout <= 0 {
+		return nil, fmt.Errorf("REDIS_TIMEOUT_MS must be greater than zero")
+	}
+
+	defaultNearbyLimit := int32(envInt("NEARBY_DEFAULT_LIMIT", 100))
+	if defaultNearbyLimit <= 0 {
+		return nil, fmt.Errorf("NEARBY_DEFAULT_LIMIT must be greater than zero")
+	}
+
+	maxNearbyLimit := int32(envInt("NEARBY_MAX_LIMIT", 200))
+	if maxNearbyLimit < defaultNearbyLimit {
+		return nil, fmt.Errorf("NEARBY_MAX_LIMIT must be greater than or equal to NEARBY_DEFAULT_LIMIT")
+	}
+
 	return &Config{
 		DatabaseURL:          databaseURL,
 		Port:                 port,
@@ -76,6 +106,12 @@ func Load() (*Config, error) {
 		PendingSweepInterval: sweepInterval,
 		FailOpen:             failOpen,
 		FailClosed:           failClosed,
+		RedisURL:             redisURL,
+		CacheEnabled:         cacheEnabled,
+		CacheNearbyTTL:       cacheNearbyTTL,
+		RedisTimeout:         redisTimeout,
+		DefaultNearbyLimit:   defaultNearbyLimit,
+		MaxNearbyLimit:       maxNearbyLimit,
 	}, nil
 }
 

@@ -71,7 +71,13 @@ Para validar además tickets, WebSocket (WSS), rating y reputación en vivo:
 node scripts/test-realtime.mjs --insecure
 ```
 
-`--insecure` acepta el certificado autofirmado temporal. Con los certificados de `generate-certs.sh` puedes verificarlo en lugar de ignorarlo: `NODE_EXTRA_CA_CERTS=nginx/certs/ca.pem node scripts/smoke-test.mjs`. Ambos scripts usan `https://localhost` por defecto (`--url` / `--gateway` para cambiarlo). Las pruebas propias del perímetro están en `scripts/test-secure-channel.sh` y `scripts/test-reverse-proxy.sh`.
+Para validar la interoperabilidad (exportación GeoJSON RFC 7946 e ingesta de eventos CloudEvents v1.0; contrato en [`docs/interop-contract.md`](docs/interop-contract.md)):
+
+```bash
+node scripts/test-interoperability.mjs --insecure
+```
+
+`--insecure` acepta el certificado autofirmado temporal. Con los certificados de `generate-certs.sh` puedes verificarlo en lugar de ignorarlo: `NODE_EXTRA_CA_CERTS=nginx/certs/ca.pem node scripts/smoke-test.mjs`. Los scripts usan `https://localhost` por defecto (`--url` para cambiarlo; `test-realtime.mjs` usa `--gateway`). Las pruebas propias del perímetro están en `scripts/test-secure-channel.sh` y `scripts/test-reverse-proxy.sh`.
 
 ## Probar la API
 

@@ -23,4 +23,5 @@ SELECT
 FROM messages m, point p
 WHERE m.status = 'PUBLISHED'
   AND ST_DWithin(m.location, p.location, sqlc.arg(radius)::double precision)
-ORDER BY ST_Distance(m.location, p.location);
+ORDER BY ST_Distance(m.location, p.location) ASC, m.created_at DESC
+LIMIT sqlc.arg(limit_count)::integer;
