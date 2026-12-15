@@ -79,61 +79,63 @@
 >
 > La telemetría reveló dos cuellos de botella concretos: primero, `GET /api/messages/nearby` no tenía `LIMIT` ni caché, devolviendo en promedio **753 mensajes (302 KB)** y hasta **4.117 mensajes** —moviendo 9,4 GB de JSON en 3 minutos y saturando `messages-db` al **646,9 % de CPU** y Nginx al **269 %**—; segundo, `auth` alcanzó **354,6 % de CPU** por el _hashing_ Argon2id.
 
-### Slide 6 — Patrones P4 en C&C y Despliegue (`3:50 – 5:00`, ~155 palabras)
+### Slide 6 — Patrones P4 en C&C y Despliegue (`3:50 – 5:00`, ~145 palabras)
 
-> Para resolver ambos cuellos de botella aplicamos dos patrones reflejados tanto en C&C como en Despliegue.
+> Para atacar esos dos cuellos de botella aplicamos dos patrones.
 >
-> Primero, **Load Balancer Pattern (P&S 1)** en dos niveles: en el borde, `reverse-proxy` balancea el tráfico hacia `gateway-1` y `gateway-2` usando `least_conn` —mejor que _round-robin_ porque un login Argon2id o un WebSocket pesan muy distinto a un `GET`—, con `keepalive 64` y detección pasiva `max_fails=3`. Hacia adentro, cada _gateway_ usa balanceo del lado del cliente (`lb://`) sobre Consul hacia los clústeres activo-activo de `auth ×2`, `messages ×2` y `network ×2`, paralelizando CPU.
+> Primero, un **Load Balancer en dos niveles**. En la entrada, Nginx reparte el tráfico entre dos instancias del _gateway_ usando `least_conn` —es decir, manda cada petición al nodo más libre, algo clave porque un _login_ pesa mucho más que una consulta simple—. Por dentro, el _gateway_ reparte las llamadas entre dos réplicas activas de `auth`, `messages` y `network` para dividir la carga de CPU.
 >
-> Segundo, **Cache-Aside Pattern (P&S 2)** en `messages` sobre **Redis DB 2**, cuantizando coordenadas por celda espacial según el radio con TTL de 20 s e **invalidación automática en O(1)** por época de super-celda al publicar o borrar, en modo _fail-open_. Sumado a `LIMIT` acotado (100/200) y compresión `gzip` nivel 5 en Nginx, eliminamos más del 90 % de la amplificación de tráfico de 9,4 GB.
+> Segundo, **Cache-Aside** en Redis DB 2 para las consultas cercanas. Agrupamos las coordenadas por zonas del mapa durante 20 segundos, y cuando alguien publica o borra un mensaje, invalidamos esa zona al instante. Además, pusimos un límite de 100 mensajes por consulta y compresión `gzip`.
+>
+> Al repetir las pruebas de P4 en el mismo equipo Apple M5, los resultados fueron claros: el tráfico en Nginx bajó **96 %** (de 9,4 GB a 377 MB), la CPU de `messages-db` cayó **79 %** (de 647 % a 136 %) y la latencia `p95` a 250 usuarios bajó **72 %** (de 1,09 s a 308 ms).
 
 **3 ideas ancla para recordar:**
 
-1. Baseline P3: rodilla en 250 VUs; `messages-db` 646,9% CPU (9,4 GB sin `LIMIT`) y `auth` 354,6% CPU (Argon2id).
-2. P&S 1 Load Balancer: Nginx `least_conn` + `keepalive 64` → `gateway ×2`, y `lb://` → `auth/messages/network ×2`.
-3. P&S 2 Cache-Aside: Redis DB 2 + cuadrícula espacial + invalidación O(1) + `LIMIT` + `gzip` (>90% ahorro).
+1. Baseline P3: rodilla en 250 VUs; `messages-db` 647 % CPU (9,4 GB) y `auth` 355 % CPU (Argon2id).
+2. Solución P4: Nginx `least_conn` → `gateway ×2` → `auth/messages/network ×2`, más caché espacial en Redis DB 2 + `LIMIT` + `gzip`.
+3. Resultado en el mismo M5: **−96 % tráfico TX**, **−79 % CPU en `messages-db`** y **−72 % en `p95` a 250 VUs**.
 
 ---
 
 ## Bloque 4 — Confiabilidad: Vistas C&C y Despliegue (2 min · `5:00 – 7:00`)
 
-### Slide 7 — Rel 1 y Rel 2 (`5:00 – 6:00`, ~135 palabras)
+### Slide 7 — Rel 1 y Rel 2 (`5:00 – 6:00`, ~125 palabras)
 
-> En **Confiabilidad**, la Vista C&C incorpora un cuarto plano: el **plano de control de disponibilidad**, soportado por cuatro patrones.
+> En **Confiabilidad** sumamos cuatro patrones para que el sistema siga operando aunque algo falle.
 >
-> Primero, **Replication Pattern — Hot Spare (Rel 1)**: duplicamos las dos bases críticas (`auth-db` y `messages-db`) mediante _streaming replication_ WAL asíncrona con _physical replication slots_ en sus mismas redes aisladas. Elegimos asíncrono para no bloquear escrituras del primario si cae la réplica, y promoción determinista con `pg_ctl promote` para evitar _split-brain_ con dos nodos. Medimos **0 bytes** de rezago, _replay_ en **≤ 1 ms**, promoción en **170–240 ms** y **0 % de pérdida**.
+> El primero es **Replicación Hot Spare**. Duplicamos las dos bases de datos más críticas —`auth-db` y `messages-db`— con una copia en vivo que recibe los cambios en tiempo real dentro de sus mismas redes privadas. La replicación es asíncrona para que el servidor principal nunca se bloquee si la copia se cae. En las pruebas medimos **0 bytes** de atraso, recuperación en **170 a 240 milisegundos** y **cero datos perdidos**.
 >
-> Segundo, **Service Discovery (Rel 2)**: `consul` en `gateway_net` reemplaza las URLs estáticas de P3. Los 7 servicios se auto-registran con un script común y _healthcheck_ cada 5 s; en apagado ordenado hay **0 errores**, y si Consul cae, `LastKnownInstancesSupplier` mantiene vivo el enrutamiento.
+> El segundo es **Service Discovery con Consul**. Quitamos las direcciones fijas de los servicios: ahora cada uno se registra solo y reporta su salud cada 5 segundos. Si apagamos una instancia de forma ordenada hay **0 errores**, y si incluso Consul se cae, el _gateway_ guarda la última lista sana y sigue enrutando sin fallar.
 
-### Slide 8 — Rel 3 y Rel 4 (`6:00 – 7:00`, ~135 palabras)
+### Slide 8 — Rel 3 y Rel 4 (`6:00 – 7:00`, ~130 palabras)
 
-> Tercero, **Cluster Pattern (Rel 3)**: desplegamos `gateway`, `auth`, `messages` y `network` en modo **activo-activo ×2**, y eliminamos el punto único de fallo del _broker_ con un **clúster RabbitMQ de 3 nodos** usando **19/19 Quorum Queues sobre Raft**, detrás de un balanceador TCP `rabbitmq-lb` que conserva el alias `rabbitmq:5672` sin tocar los 9 clientes. Al matar simultáneamente `rabbitmq-2` con `SIGKILL` y detener `messages-2`, registramos **0 de 939 peticiones fallidas** y continuidad completa de publicación y moderación.
+> El tercero es el **patrón Clúster**. Además de duplicar `gateway`, `auth`, `messages` y `network`, reemplazamos el único nodo de RabbitMQ por un **clúster de 3 nodos** con colas _Quorum_ sobre Raft, detrás de un balanceador TCP (`rabbitmq-lb`) para no cambiar nada en los clientes. Hicimos una prueba fuerte: matamos un nodo de RabbitMQ y detuvimos una réplica de `messages` al mismo tiempo; de **939 peticiones**, fallaron **cero**, y tanto la publicación como la moderación siguieron trabajando.
 >
-> Cuarto, **Circuit Breaker con Fallback y Timeout (Rel 4)**: en `gateway-1` y `gateway-2`, Resilience4j protege cada servicio con un disyuntor independiente y `TimeLimiter` de **3 segundos** frente a los 60 s anteriores. Si un servicio se cuelga, el disyuntor se abre, responde _fail-fast_ `503` en **p95 de 13 ms** sin afectar otras rutas y se auto-recupera en menos de 10 segundos.
+> El cuarto es **Circuit Breaker con Fallback y Timeout** en el _gateway_. Antes, si un servicio se colgaba, la petición quedaba esperando **60 segundos**. Ahora cortamos máximo a los **3 segundos** (medido en 2,8 s), abrimos el circuito y devolvemos un `503` controlado en **13 milisegundos** sin afectar el resto de la app. Cuando el servicio vuelve, se recupera solo en menos de 10 segundos.
 
 **3 ideas ancla para recordar:**
 
-1. Rel 1 (Hot Spare `auth-db`/`messages-db`, 0 B rezago, 170–240 ms promoción) + Rel 2 (Consul, `/health` 5 s, 0 errores en baja ordenada).
-2. Rel 3 (App ×2 + RabbitMQ ×3 Quorum Raft + HAProxy → 0/939 errores en caída simultánea).
-3. Rel 4 (Circuit Breaker Resilience4j por ruta en gateway: 3 s timeout, 13 ms fail-fast, auto-recuperación < 10 s).
+1. Hot Spare (`auth-db` y `messages-db`, 0 B de rezago, 170–240 ms) + Consul (registro cada 5 s, 0 errores al apagar o si cae Consul).
+2. Clúster (App ×2 + RabbitMQ ×3 Quorum Raft): **0 / 939 errores** en caída doble.
+3. Circuit Breaker en _gateway_: pasa de esperar 60 s a cortar en 3 s y responder en **13 ms** sin caída en cascada.
 
 ---
 
 ## Bloque 5 — Interoperabilidad: Vista C&C (1 min · `7:00 – 8:00`)
 
-### Slide 9 — Vista C&C (`7:00 – 8:00`, ~135 palabras)
+### Slide 9 — Vista C&C (`7:00 – 8:00`, ~120 palabras)
 
-> Por último, en **Interoperabilidad**, incorporamos en la Vista C&C el patrón **Adapter / Anti-Corruption Layer** con **Open-Standard Data Exchange** dentro de `services/messages`, sin alterar el esquema PostGIS ni el dominio.
+> Por último, en **Interoperabilidad** agregamos un **Adapter** dentro del servicio `messages` para hablar estándares abiertos con aplicaciones externas de mapas, como QGIS o MapLibre, sin tocar nuestra base de datos ni nuestros eventos internos.
 >
-> Hacia afuera, `GET /api/messages/nearby?format=geojson` o `Accept: application/geo+json` exporta un `FeatureCollection` **GeoJSON RFC 7946**. Un diseño clave es que la traducción ocurre **después** de Cache-Aside, así un mismo _hit_ de Redis DB 2 sirve tanto el JSON nativo como GeoJSON sin duplicar caché.
+> Para **leer**, `GET /api/messages/nearby?format=geojson` entrega los mensajes en **GeoJSON**. Como la traducción se hace después del caché, reutilizamos el mismo Redis DB 2 sin guardar datos duplicados.
 >
-> Hacia adentro, `POST /api/interop/events` —protegido por HTTPS, JWT y Rate Limit— ingesta eventos **CloudEvents v1.0** con `Feature` GeoJSON, los valida, los deduplica 24 horas en Redis DB 2 por `source + id`, responde `202 Accepted` y dispara la coreografía normal de moderación; los errores cumplen **RFC 9457**. Verificamos **36/36 pruebas OK**, con ingesta `p95` de **29,8 ms** (muy bajo el límite de 200 ms) y 16/16 _payloads_ inválidos rechazados.
+> Para **recibir datos externos**, `POST /api/interop/events` acepta eventos **CloudEvents**, pasa por la misma seguridad (HTTPS, JWT y Rate Limit), evita duplicados durante 24 horas en Redis y envía el mensaje al flujo normal de moderación; si algo viene mal, responde con errores estándar RFC 9457. Pasaron **36 de 36 pruebas**, con latencia `p95` de **29,8 ms** y los **16 envíos inválidos** rechazados sin tocar la base de datos.
 
 **3 ideas ancla para recordar:**
 
-1. Patrón: Adapter / Anti-Corruption Layer en `messages/internal/interop/` (dominio aislado).
-2. Salida GeoJSON RFC 7946 (post Cache-Aside) + Entrada CloudEvents v1.0 (dedup Redis DB 2 + moderación + errores RFC 9457).
-3. Medido: 36/36 OK, ingesta `p95 = 29,8 ms` (< 200 ms), 16/16 inválidos rechazados.
+1. Adapter en `messages`: el núcleo (PostGIS y RabbitMQ) no conoce GeoJSON ni CloudEvents.
+2. Salida GeoJSON (reusa caché DB 2) + Entrada CloudEvents (dedup 24 h + misma moderación + errores RFC 9457).
+3. Verificado: **36 / 36 OK**, ingesta `p95 = 29,8 ms` (< 200 ms) y 16 / 16 inválidos rechazados.
 
 ---
 
@@ -142,35 +144,33 @@
 ### Checklist 10 minutos ANTES de presentar (¡muy importante!)
 
 ```bash
-# 1. Estar en la rama integration con todo arriba y healthy (35/35 contenedores)
-git branch --show-current   # debe mostrar: integration
+# 1. Todo arriba y sano (35/35 contenedores)
 docker compose up --build -d --wait
-docker compose ps | wc -l   # verificar los 35 contenedores sanos
+docker compose ps | wc -l
 
-# 2. Confirmar que existen certificados locales (si no, generarlos antes)
+# 2. Confirmar que existen certificados locales
 ls nginx/certs/ca.pem nginx/certs/cert.pem
 
-# 3. Abrir DOS cosas listas para Alt-Tab rápido:
-#    - Navegador con docs/presentation/slides-p4.html (pantalla completa)
-#    - Terminal con fuente GRANDE (18–20 pt) y los 2 comandos listos en historial
+# 3. Tener listas DOS ventanas para cambiar rápido (Alt-Tab / Cmd-Tab):
+#    - Navegador con docs/presentation/slides-p4.html (pantalla completa con F)
+#    - Terminal con letra grande (18–20 pt) y los 2 comandos en historial
 ```
 
-> **Tip clave para la rúbrica:** El profesor va a revisar que en **CADA** demo menciones explícitamente los **6 elementos**: **Fuente, Estímulo, Artefacto (SIN vs. CON patrón), Entorno, Respuesta y Medida de la respuesta**. Las Slides 10 y 11 ya muestran esa tabla en pantalla; léela resumida en 25 segundos y luego corre el script en vivo.
+> **Clave para la rúbrica:** En **cada** demo menciona los **6 elementos**: **Fuente, Estímulo, Artefacto (Sin vs. Con), Entorno, Respuesta y Medida**. En las Slides 10 y 11 ya están resumidos en tabla para que los digas en 25 segundos antes de correr el script.
 
 ---
 
-### Demo 1 — Rendimiento y Escalabilidad: P&S 2 Cache-Aside + LIMIT + Gzip (2,5 min · `8:00 – 10:30`)
+### Demo 1 — Rendimiento y Escalabilidad: Cache-Aside + LIMIT + Gzip (2,5 min · `8:00 – 10:30`)
 
 **Slide 10 → Terminal**
 
-1. **Enunciar los 6 elementos (30 s):**
+1. **Presentar los 6 elementos (30 s):**
 
-   > Para el primer escenario en ejecución vamos a demostrar **Rendimiento y Escalabilidad (P&S 2: Cache-Aside + LIMIT + Gzip)**.
+   > En la primera demo vamos a probar **Cache-Aside, paginación y compresión**.
    >
-   > - **Fuente:** clientes concurrentes consultando notas en una zona densa.
-   > - **Estímulo:** consultas repetitivas a `GET /api/messages/nearby` en la misma celda espacial, seguidas de publicación y borrado de mensajes.
-   > - **Artefacto SIN vs. CON patrón:** **sin** el patrón (en P3), `messages` iba siempre directo a PostGIS sin `LIMIT` ni `gzip`, devolviendo hasta 4.117 mensajes (>2,8 MB) y llevando `messages-db` al 646,9 % de CPU. **Con** el patrón (en P4), `messages-1/2` usa Cache-Aside en Redis DB 2 con cuantización espacial, invalidación O(1), paginación `LIMIT` y `gzip` en Nginx.
-   > - **Entorno:** los 35 contenedores de P4 en operación normal por HTTPS.
+   > - **Fuente y estímulo:** varios clientes consultando mensajes cercanos en una misma zona, y luego publicando y borrando un mensaje.
+   > - **Sin vs. con el patrón:** antes en P3, cada consulta iba directo a PostGIS sin límite ni compresión, devolviendo respuestas enormes que llevaron la base de datos al 647 % de CPU. Ahora en P4, `messages` consulta primero Redis DB 2 por celda del mapa, limita a 100/200 resultados y Nginx comprime con `gzip`.
+   > - **Entorno:** los 35 contenedores corriendo en operación normal por HTTPS.
 
 2. **Ejecutar comando en terminal (45 s):**
 
@@ -178,30 +178,29 @@ ls nginx/certs/ca.pem nginx/certs/cert.pem
    node scripts/test-cache-aside.mjs --insecure
    ```
 
-3. **Qué señalar en vivo en la salida de terminal (Respuesta y Medida — 1 min 15 s):**
-   - **MISS vs. HIT (contraste en vivo sin caché vs. con caché):**
-     > Miren aquí: la primera consulta no está en caché (`X-Cache: MISS`), va a PostGIS y llena Redis DB 2. La segunda consulta —y observen esta tercera, **desplazada ~15 metros dentro de la misma celda espacial**— ya responde **`X-Cache: HIT`** sin tocar PostGIS, con caída directa en latencia (`INFO Latencia MISS=... ms | media HIT=... ms`).
-   - **Paginación `LIMIT`:**
-     > Aquí validamos `limit=2`, `limit=999` acotado a ≤ 200 y rechazo `400` en límites inválidos, eliminando las respuestas gigantes sin acotar de P3.
-   - **Compresión `gzip` en el borde:**
-     > Aquí `reverse-proxy` entrega `Content-Encoding: gzip` con el ahorro real de bytes reportado en consola.
-   - **Invalidación O(1) y aislamiento DB 2:**
-     > Al publicar un cuarto mensaje y al borrarlo con `DELETE`, la consulta inmediata devuelve `MISS` con el estado fresco **sin esperar el TTL de 20 segundos**, y confirmamos que las claves `geo:*` viven **solo en Redis DB 2** (0 en DB 0 y DB 1 de seguridad). **14 de 14 pruebas pasan.**
+3. **Qué explicar mientras corre (Respuesta y Medida — 1 min 15 s):**
+   - **MISS vs. HIT:**
+     > Vean aquí: la primera consulta no está en caché (`X-Cache: MISS`), va a PostGIS y la guarda en Redis DB 2. La segunda —y esta tercera movida 15 metros dentro de la misma zona— ya responden `X-Cache: HIT` mucho más rápido y sin tocar la base de datos.
+   - **Límite de resultados (`LIMIT`):**
+     > Aquí probamos `limit=2`, `limit=999` que se recorta automáticamente a 200, y un límite inválido que devuelve `400`.
+   - **Compresión `gzip`:**
+     > Aquí confirmamos que Nginx entrega `Content-Encoding: gzip` con más de 60 % de ahorro en tamaño.
+   - **Invalidación inmediata y aislamiento:**
+     > Al publicar un nuevo mensaje y al borrarlo, la consulta siguiente ya vuelve a ser `MISS` con el dato actualizado sin esperar los 20 segundos de expiración, y comprobamos que las claves del mapa viven solo en Redis DB 2, separadas de seguridad. **14 de 14 pruebas pasan.**
 
 ---
 
-### Demo 2 — Confiabilidad: Rel 4 Circuit Breaker con Fallback y Timeout (2,5 min · `10:30 – 13:00`)
+### Demo 2 — Confiabilidad: Circuit Breaker con Fallback (2,5 min · `10:30 – 13:00`)
 
 **Slide 11 → Terminal**
 
-1. **Enunciar los 6 elementos (30 s):**
+1. **Presentar los 6 elementos (30 s):**
 
-   > Ahora demostramos **Confiabilidad (Rel 4: Circuit Breaker con Fallback y Timeout)**.
+   > En la segunda demo vamos a probar el **Circuit Breaker**.
    >
-   > - **Fuente:** un microservicio aguas abajo del API Gateway (`reputation`).
-   > - **Estímulo:** el servicio se cuelga de forma sostenida —lo simulamos con `docker compose pause reputation`— mientras hay tráfico concurrente hacia otras rutas.
-   > - **Artefacto SIN vs. CON patrón:** **sin** disyuntor (en P3), cada petición a un servicio colgado quedaba retenida hasta el `proxy_read_timeout` de **60 segundos** de Nginx, agotando conexiones del gateway con riesgo de fallo en cascada. **Con** el patrón (en P4), `gateway-1` y `gateway-2` aplican Resilience4j con un disyuntor por servicio y `TimeLimiter` de 3 segundos.
-   > - **Entorno:** operación normal sobre HTTPS con dos réplicas del gateway.
+   > - **Fuente y estímulo:** vamos a congelar el microservicio `reputation` con `docker compose pause` mientras otros usuarios siguen usando el resto de la aplicación.
+   > - **Sin vs. con el patrón:** antes en P3, cada petición a un servicio colgado se quedaba esperando 60 segundos, acumulando conexiones en el _gateway_. Ahora en P4, cada servicio tiene su propio disyuntor con límite de 3 segundos y una respuesta de respaldo en memoria.
+   > - **Entorno:** tráfico paralelo por HTTPS pasando por los dos _gateways_.
 
 2. **Ejecutar comando en terminal (45 s):**
 
@@ -209,49 +208,53 @@ ls nginx/certs/ca.pem nginx/certs/cert.pem
    NODE_EXTRA_CA_CERTS=nginx/certs/ca.pem node scripts/test-circuit-breaker.mjs
    ```
 
-   _(Si en el portátil de la presentación usan certificado autofirmado temporal sin `ca.pem`, usar `--insecure`: `node scripts/test-circuit-breaker.mjs --insecure`.)_
+   _(Si usan certificado temporal sin `ca.pem`, correr con `--insecure`: `node scripts/test-circuit-breaker.mjs --insecure`.)_
 
-3. **Qué señalar en vivo en la salida de terminal (Respuesta y Medida — 1 min 15 s):**
-   - **Fase 0 (Línea base):** `gateway-1=CLOSED`, `gateway-2=CLOSED`, `/api/reputation/me` responde normal.
-   - **Fase 1 y 2 (`pause reputation` → `CLOSED → OPEN`):**
-     > Al pausar `reputation`, ninguna petición espera 60 segundos: el `TimeLimiter` corta la más lenta por debajo de **3 segundos** (~2,8 s), devuelve `503` con `degraded: true` y `Retry-After`, y al superar el 50 % de fallos el disyuntor se **abre** en ambas réplicas del gateway.
-   - **Fase 3 (`OPEN` — _fail-fast_ y cero cascada):**
-     > Con el circuito abierto, el gateway ya ni llama a `reputation`: responde en **p95 ~13 ms** (umbral < 50 ms). Y vean lo más importante: mientras `reputation` sigue colgado, `/api/messages/nearby` y `/api/profiles/me` siguen respondiendo **`200 OK`** en ~20–35 ms —**cero fallo en cascada**.
-   - **Fase 4 (`unpause reputation` — recuperación automática):**
-     > Al despausar el contenedor, ambas réplicas pasan automáticamente por **`OPEN → HALF_OPEN → CLOSED`** en menos de **10 segundos** sin intervención manual.
+3. **Qué explicar mientras corre (Respuesta y Medida — 1 min 15 s):**
+   - **Fase 0 (Normal):**
+     > Primero verificamos que ambos _gateways_ arrancan cerrados (`CLOSED`) y `/api/reputation/me` responde `200 OK`.
+   - **Fase 1 (Pausar `reputation`):**
+     > Al congelar el contenedor, nadie espera 60 segundos: el límite corta antes de 3 segundos (alrededor de 2,8 s), responde `503` indicando modo degradado y abre el circuito en los dos _gateways_.
+   - **Fase 2 (Fail-fast y cero cascada):**
+     > Ya con el circuito abierto, el _gateway_ ni intenta llamar a `reputation`: responde en **~13 ms**. Y lo más importante: mientras `reputation` sigue caído, `/messages/nearby` y `/profiles/me` siguen respondiendo **`200 OK`** normal —cero efecto dominó.
+   - **Fase 3 (Recuperación automática):**
+     > Al despausar `reputation`, el circuito prueba unas llamadas (`HALF_OPEN`) y vuelve solo a `CLOSED` en menos de 10 segundos sin tocar nada.
 
 4. **Cierre (Slide 12, últimos 10 s):**
-   > Con esto demostramos la arquitectura integral de GeoPicto verificada de punta a punta en sus 35 contenedores. Muchas gracias, quedamos atentos a sus preguntas.
+   > Con esto cerramos: GeoPicto quedó verificado de punta a punta en sus 35 contenedores y en todos los atributos de calidad, sin regresiones. Muchas gracias, quedamos atentos a sus preguntas.
 
 ---
 
 ## Plan B rápido (por si algo falla en el proyector o Docker)
 
 - Si `test-circuit-breaker.mjs` falla por certificado, agregar `--insecure`.
-- Si quieres un **tercer comando de respaldo** (o si preguntan por Load Balancer / Cluster):
+- Comandos extra por si el profesor pide otra prueba:
   - Load Balancer: `./scripts/test-load-balancer.sh`
   - Cluster RabbitMQ + App: `./scripts/test-cluster.sh`
   - Interoperabilidad: `node scripts/test-interoperability.mjs --insecure`
-- Si por algún motivo extremo no corre Docker en vivo, la evidencia JSON/texto real está guardada en `docs/prototypes/p4/evidencia/rel4-circuit-breaker.json` y en `docs/prototypes/p4/sections/`.
+- Si por algún motivo extremo Docker no corre en vivo, la evidencia guardada está en `docs/prototypes/p4/evidencia/rel4-circuit-breaker.json` y `performance/results/p4-m5/`.
 
 ---
 
-## Respuestas rápidas para preguntas frecuentes del profesor / curso
+## Respuestas rápidas para preguntas frecuentes
 
 1. **¿Por qué usan `least_conn` en Nginx y no `round-robin`?**  
-   Porque las peticiones en GeoPicto tienen costos muy heterogéneos: un `POST /login` (Argon2id ~230 ms) o un WebSocket abierto ocupan mucho más tiempo que un `GET` servido desde caché. `least_conn` evita acumular colas en una réplica ocupada y en empate funciona como _round-robin_.
+   Porque no todas las peticiones cuestan lo mismo: un _login_ (Argon2id) o un WebSocket ocupan más tiempo que un `GET` en caché. `least_conn` manda el tráfico a la réplica menos ocupada y evita formar colas.
 
-2. **¿Por qué el Circuit Breaker está en `api-gateway` y no como _Service Mesh_ (sidecars)?**  
-   Porque en GeoPicto los microservicios **no se llaman síncronamente entre sí** (solo se comunican por RabbitMQ). El único punto de invocación síncrona —y por tanto de fallo en cascada— es `api-gateway`; añadir un _mesh_ duplicaría contenedores y latencia sin beneficio.
+2. **¿Por qué en la comparativa P4 en M5 la rodilla bajó de 250 a 100 VUs y el goodput pico fue 204 vs. 248 RPS?**  
+   Por dos razones claras de correr todo en un solo portátil (10 vCPUs): primero, P4 levanta **35 contenedores** (10 más que P3: clúster RabbitMQ, réplicas de BD, Consul y doble _gateway_) compitiendo por los mismos núcleos; segundo, al pasar de 0 a 250 VUs de golpe, el Circuit Breaker se abrió los primeros 10 s para proteger `nearby` (los últimos 20 s corrieron con 0 % error y `p95` de 49 ms). Además, al eliminar el cuello de botella de `messages-db` (−79 % CPU), el cuello se movió al _hashing_ de `auth` (~589 % CPU). Aun así, a 250 VUs el `p95` bajó 72 % y a 2.000 VUs el _goodput_ útil subió 19 % con `p50` de 161 ms frente a 4,8 s en P3.
 
-3. **¿Por qué `JwtAuth` y `RateLimit` van antes del `CircuitBreaker`?**  
-   Para que los `401` (token inválido/revocado) o `429` (ráfaga bloqueada) no cuenten como fallos del microservicio; de lo contrario, un atacante podría provocar una denegación de servicio abriendo los disyuntores de rutas sanas.
+3. **¿Por qué el Circuit Breaker está en `api-gateway` y no en un _Service Mesh_?**  
+   Porque los microservicios no se llaman síncronamente entre sí (solo usan RabbitMQ). El único punto de llamadas síncronas es el _gateway_; poner _sidecars_ solo sumaría contenedores y latencia sin beneficio.
 
-4. **¿Por qué la replicación PostgreSQL Hot Spare es asíncrona y no síncrona?**  
-   Con solo 2 nodos (1 primario + 1 réplica), la replicación síncrona estricta bloquearía todas las escrituras del primario si la réplica se reinicia o cae, reduciendo la disponibilidad. Con _streaming_ asíncrono + _physical replication slot_ mantenemos rezago práctico ≤ 1 ms sin bloquear el primario, y usamos `pg_ctl promote` determinista para evitar _split-brain_ (en producción multi-nodo usaríamos Patroni + quórum de 3 nodos).
+4. **¿Por qué `JwtAuth` y `RateLimit` van antes del `CircuitBreaker`?**  
+   Para que rechazos de seguridad (`401` o `429`) nunca cuenten como fallos del microservicio; así un atacante no puede abrir un circuito sano haciendo fuerza bruta.
 
-5. **¿No es Consul un punto único de fallo (SPOF) al tener 1 nodo?**  
-   Lo reconocemos explícitamente como _trade-off_ del prototipo y lo mitigamos en código: `api-gateway` usa `LastKnownInstancesSupplier` (sigue enrutando con las últimas instancias sanas si Consul cae, verificado con 0/40 errores en `test-service-discovery.sh`), la consulta tiene _timeout_ de 1 s y la salud del gateway no depende de Consul. En producción se desplegarían 3 nodos Consul con quórum.
+5. **¿Por qué la replicación Hot Spare es asíncrona y no síncrona?**  
+   Con solo 2 nodos (primario + réplica), el modo síncrono bloquearía todas las escrituras si la réplica se reinicia. En asíncrono el rezago medido fue 0 bytes sin frenar al primario, y promovemos con `pg_ctl promote` para evitar _split-brain_.
 
-6. **¿Cómo evitan duplicar caché entre JSON nativo y GeoJSON?**  
-   La traducción a GeoJSON RFC 7946 ocurre **después** de consultar Cache-Aside en Redis DB 2: Redis guarda el modelo interno de `messages`, y un mismo _hit_ sirve tanto a la app móvil (JSON) como a clientes GIS externos (GeoJSON), con `Vary: Accept`.
+6. **¿Consul con 1 nodo no es un punto único de fallo?**  
+   Es un _trade-off_ del prototipo mitigado en código: el _gateway_ usa `LastKnownInstancesSupplier` y sigue enrutando con la última lista sana si Consul cae (probado con 0/40 errores). En producción se desplegarían 3 nodos Consul.
+
+7. **¿Cómo evitan duplicar caché entre JSON normal y GeoJSON?**  
+   Redis DB 2 guarda el modelo interno de `messages`, y la conversión a GeoJSON ocurre después de leer el caché. Así el mismo dato guardado sirve para la app y para clientes GIS externos.

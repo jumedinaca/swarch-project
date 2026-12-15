@@ -64,13 +64,49 @@ TIER_COLORS = {
     "other": "#64748b",
 }
 
-TIER_LABELS = {
+TIER_LABELS_EN = {
     "edge": "Edge & Gateway",
     "microservices": "Microservices",
     "databases": "Databases",
-    "infra": "Infra (Redis/MQ/MinIO)",
+    "infra": "Infra (Redis/MQ/MinIO/Consul)",
     "other": "Other",
 }
+
+TIER_LABELS_ES = {
+    "edge": "Borde y Gateway",
+    "microservices": "Microservicios",
+    "databases": "Bases de Datos",
+    "infra": "Infra (Redis/MQ/Consul)",
+    "other": "Otros",
+}
+
+TIER_LABELS = TIER_LABELS_EN
+
+CHART_LANG = "en"
+
+
+def infer_container_tier(container: str, fallback: str = "other") -> str:
+    if fallback and fallback != "other":
+        return fallback
+    name = container.lower()
+    if (
+        name in ("reverse-proxy", "frontend", "profile-web")
+        or name == "gateway"
+        or name.startswith("gateway-")
+    ):
+        return "edge"
+    if "-db" in name or name.endswith("_db"):
+        return "databases"
+    if (
+        name in ("redis", "minio", "mailpit", "consul")
+        or name == "rabbitmq"
+        or name.startswith("rabbitmq-")
+    ):
+        return "infra"
+    for svc in ("auth", "messages", "network", "moderation", "rating", "reputation", "profile", "email", "socket-gateway"):
+        if name == svc or name.startswith(f"{svc}-"):
+            return "microservices"
+    return fallback or "other"
 
 FLOW_METADATA = [
     ("nearby_read", "flow_nearby_duration", "flow_nearby_reqs", "Nearby Read\n(PostGIS)", "GET /api/messages/nearby (PostGIS spatial query)"),
@@ -386,7 +422,7 @@ def load_docker_stats(run_dir: Path) -> tuple[list[dict[str, Any]], dict[str, li
                         "epoch_s": float(row["epoch_s"]),
                         "phase": row.get("phase", "default"),
                         "container": row["container"],
-                        "tier": row.get("tier", "other"),
+                        "tier": infer_container_tier(row["container"], row.get("tier", "other")),
                         "cpu_pct": float(row["cpu_pct"]),
                         "mem_used_mb": float(row["mem_used_mb"]),
                         "mem_limit_mb": float(row["mem_limit_mb"]),
@@ -466,9 +502,10 @@ def plot_load_summary(load_rows: list[dict[str, Any]], charts_dir: Path, run_lab
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.5, 5.4))
 
+    es = CHART_LANG == "es"
     # Left panel: p50, p90, p95, p99 grouped bars
     series = [
-        ("p50 (Median)", [r["p50_ms"] for r in load_rows], "#2563eb"),
+        ("p50 (Mediana)" if es else "p50 (Median)", [r["p50_ms"] for r in load_rows], "#2563eb"),
         ("p90", [r["p90_ms"] for r in load_rows], "#0ea5e9"),
         ("p95", [r["p95_ms"] for r in load_rows], "#f59e0b"),
         ("p99", [r["p99_ms"] for r in load_rows], "#dc2626"),
@@ -489,10 +526,10 @@ def plot_load_summary(load_rows: list[dict[str, Any]], charts_dir: Path, run_lab
                 color="#1e293b",
             )
 
-    ax1.set_title("Load Test — Latency Percentiles by Concurrency")
+    ax1.set_title("Prueba de Carga — Percentiles de Latencia" if es else "Load Test — Latency Percentiles by Concurrency")
     ax1.set_xticks(x)
     ax1.set_xticklabels(vus_labels)
-    ax1.set_ylabel("Response Time (ms)")
+    ax1.set_ylabel("Tiempo de Respuesta (ms)" if es else "Response Time (ms)")
     ax1.set_ylim(0, max(max_lat * 1.24, 10.0))
     ax1.grid(axis="y", linestyle="--", alpha=0.35)
     ax1.legend(loc="upper left", frameon=True)
@@ -502,7 +539,7 @@ def plot_load_summary(load_rows: list[dict[str, Any]], charts_dir: Path, run_lab
     err_vals = [r["real_error_pct"] for r in load_rows]
     rl_vals = [r["rate_429_pct"] for r in load_rows]
 
-    bars_rps = ax2.bar(x, rps_vals, width=0.48, color="#0284c7", alpha=0.88, label="Throughput (req/s)")
+    bars_rps = ax2.bar(x, rps_vals, width=0.48, color="#0284c7", alpha=0.88, label="Rendimiento (req/s)" if es else "Throughput (req/s)")
     max_rps = max(rps_vals, default=10.0)
     for bar, val in zip(bars_rps, rps_vals):
         ax2.text(
@@ -516,19 +553,19 @@ def plot_load_summary(load_rows: list[dict[str, Any]], charts_dir: Path, run_lab
             color="#0c4a6e",
         )
 
-    ax2.set_title("Load Test — Throughput & Error Rate")
+    ax2.set_title("Prueba de Carga — Rendimiento y Tasa de Error" if es else "Load Test — Throughput & Error Rate")
     ax2.set_xticks(x)
     ax2.set_xticklabels(vus_labels)
-    ax2.set_ylabel("Throughput (req/s)", color="#0284c7")
+    ax2.set_ylabel("Rendimiento (req/s)" if es else "Throughput (req/s)", color="#0284c7")
     ax2.tick_params(axis="y", labelcolor="#0284c7")
     ax2.set_ylim(0, max(max_rps * 1.25, 10.0))
     ax2.grid(axis="y", linestyle="--", alpha=0.35)
 
     ax2_r = ax2.twinx()
-    ax2_r.plot(x, err_vals, marker="o", linewidth=2.2, color="#dc2626", label="Real Error Rate (5xx/Timeout %)")
+    ax2_r.plot(x, err_vals, marker="o", linewidth=2.2, color="#dc2626", label="Tasa de Error Real (5xx/Timeout %)" if es else "Real Error Rate (5xx/Timeout %)")
     if any(v > 0 for v in rl_vals):
-        ax2_r.plot(x, rl_vals, marker="s", linewidth=1.8, linestyle="--", color="#d97706", label="Rate Limited (HTTP 429 %)")
-    ax2_r.set_ylabel("Error / Rejection Rate (%)", color="#dc2626")
+        ax2_r.plot(x, rl_vals, marker="s", linewidth=1.8, linestyle="--", color="#d97706", label="Límite de Tasa (HTTP 429 %)" if es else "Rate Limited (HTTP 429 %)")
+    ax2_r.set_ylabel("Tasa de Error / Rechazo (%)" if es else "Error / Rejection Rate (%)", color="#dc2626")
     ax2_r.tick_params(axis="y", labelcolor="#dc2626")
     ax2_r.set_ylim(-0.5, max(max(err_vals + rl_vals, default=0.0) * 1.35, 5.0))
 
@@ -536,7 +573,10 @@ def plot_load_summary(load_rows: list[dict[str, Any]], charts_dir: Path, run_lab
     h2, l2 = ax2_r.get_legend_handles_labels()
     ax2.legend(h1 + h2, l1 + l2, loc="upper left", frameon=True)
 
-    fig.suptitle(f"GeoPicto Nominal Load Test Summary ({run_label})", fontsize=14, fontweight="bold", y=0.99)
+    fig.suptitle(
+        f"Resumen de Prueba de Carga Nominal GeoPicto ({run_label})" if es else f"GeoPicto Nominal Load Test Summary ({run_label})",
+        fontsize=14, fontweight="bold", y=0.99,
+    )
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     out_path = charts_dir / "01_load_latency_throughput.png"
     plt.savefig(out_path, dpi=180)
@@ -570,11 +610,13 @@ def plot_stress_curve_and_knee(
         2, 1, figsize=(12.2, 8.8), sharex=True, gridspec_kw={"height_ratios": [1.85, 1.05]}
     )
 
+    es = CHART_LANG == "es"
+    goodput = [r["rps"] * (1.0 - r["real_error_pct"] / 100.0) for r in stress_rows]
     # Panel 1: Latency Curves + Knee Marker
-    ax1.plot(x, p99, marker="D", linewidth=2.0, linestyle=":", color="#991b1b", label="p99 Latency (ms)")
-    ax1.plot(x, p95, marker="s", linewidth=2.4, linestyle="--", color="#ea580c", label="p95 Latency (ms)")
-    ax1.plot(x, avg, marker="o", linewidth=2.6, color="#1d4ed8", label="Avg Latency (ms)")
-    ax1.plot(x, p50, marker="^", linewidth=1.9, color="#0d9488", label="p50 Median (ms)")
+    ax1.plot(x, p99, marker="D", linewidth=2.0, linestyle=":", color="#991b1b", label="Latencia p99 (ms)" if es else "p99 Latency (ms)")
+    ax1.plot(x, p95, marker="s", linewidth=2.4, linestyle="--", color="#ea580c", label="Latencia p95 (ms)" if es else "p95 Latency (ms)")
+    ax1.plot(x, avg, marker="o", linewidth=2.6, color="#1d4ed8", label="Latencia Promedio (ms)" if es else "Avg Latency (ms)")
+    ax1.plot(x, p50, marker="^", linewidth=1.9, color="#0d9488", label="Mediana p50 (ms)" if es else "p50 Median (ms)")
 
     y_top = max(max(p99), max(p95), 100.0)
     for i, (p95_v, e_v) in enumerate(zip(p95, err)):
@@ -606,7 +648,11 @@ def plot_stress_curve_and_knee(
             len(x) - 0.65,
             color="#fee2e2",
             alpha=0.35,
-            label=f"Saturation / Degradation Zone (> {knee['knee_vus']} VUs)",
+            label=(
+                f"Zona de Saturación / Degradación (> {knee['knee_vus']} VUs)"
+                if es
+                else f"Saturation / Degradation Zone (> {knee['knee_vus']} VUs)"
+            ),
         )
 
     # Place knee callout box in the open upper-left/mid-left region above the low-VU curve
@@ -615,8 +661,9 @@ def plot_stress_curve_and_knee(
     else:
         box_x = min(len(x) - 1.65, kx + 0.55)
     box_y = y_top * 0.58
+    knee_hdr = "RODILLA DE LA CURVA" if es else "KNEE OF THE CURVE"
     ax1.annotate(
-        f"KNEE OF THE CURVE\n{knee['knee_vus']} VUs | RPS = {knee['knee_rps']:.1f}/s\n"
+        f"{knee_hdr}\n{knee['knee_vus']} VUs | RPS = {knee['knee_rps']:.1f}/s\n"
         f"p95 = {knee['knee_p95_ms']:.0f} ms | err = {knee['knee_real_error_pct']:.2f}%",
         xy=(kx, ky),
         xytext=(box_x, box_y),
@@ -628,47 +675,63 @@ def plot_stress_curve_and_knee(
         zorder=7,
     )
 
-    ax1.set_title(f"GeoPicto Stress Test — Performance Curve & Knee up to {stress_rows[-1]['vus']} VUs ({run_label})")
-    ax1.set_ylabel("Response Time — http_req_duration (ms)")
+    ax1.set_title(
+        f"Prueba de Estrés GeoPicto — Curva de Desempeño y Rodilla hasta {stress_rows[-1]['vus']} VUs ({run_label})"
+        if es
+        else f"GeoPicto Stress Test — Performance Curve & Knee up to {stress_rows[-1]['vus']} VUs ({run_label})"
+    )
+    ax1.set_ylabel("Tiempo de Respuesta — http_req_duration (ms)" if es else "Response Time — http_req_duration (ms)")
     ax1.set_ylim(0, y_top * 1.24)
     ax1.grid(True, linestyle="--", alpha=0.35)
     ax1.legend(loc="upper left", frameon=True)
 
-    # Panel 2: Throughput (RPS) & Error Rate (%)
-    ax2.plot(x, rps, marker="o", linewidth=2.4, color="#0284c7", label="Throughput (req/s)")
+    # Panel 2: Throughput (Total RPS & Goodput) & Error Rate (%)
+    ax2.plot(x, goodput, marker="o", linewidth=2.5, color="#0284c7", label="Goodput útil — 2xx (req/s)" if es else "Goodput — 2xx (req/s)")
+    ax2.plot(x, rps, marker="s", linewidth=1.8, linestyle="--", color="#64748b", alpha=0.85, label="RPS total incl. 503/timeout (req/s)" if es else "Total RPS incl. errors (req/s)")
     ax2.axvline(kx, color="#16a34a", linestyle=":", linewidth=2.2, alpha=0.9)
     if knee_idx < len(x) - 1:
         ax2.axvspan(kx, len(x) - 0.65, color="#fee2e2", alpha=0.25)
-    ax2.set_xlabel("Concurrent Virtual Users (VUs)")
-    ax2.set_ylabel("Throughput (req/s)", color="#0284c7")
+    ax2.set_xlabel("Usuarios Virtuales Concurrentes (VUs)" if es else "Concurrent Virtual Users (VUs)")
+    ax2.set_ylabel("Rendimiento (req/s)" if es else "Throughput (req/s)", color="#0284c7")
     ax2.tick_params(axis="y", labelcolor="#0284c7")
     ax2.set_ylim(0, max(max(rps, default=10.0) * 1.28, 10.0))
     ax2.set_xticks(x)
     ax2.set_xticklabels(vus_labels)
     ax2.grid(True, linestyle="--", alpha=0.35)
 
-    for i, rps_v in enumerate(rps):
+    for i, (gp_v, rps_v) in enumerate(zip(goodput, rps)):
         ax2.annotate(
-            f"{rps_v:.0f}",
-            (x[i], rps_v),
+            f"{gp_v:.0f}",
+            (x[i], gp_v),
             textcoords="offset points",
-            xytext=(0, 8),
+            xytext=(0, 8 if abs(rps_v - gp_v) < 25 else -14),
             ha="center",
             fontsize=8.2,
+            fontweight="bold",
             color="#0369a1",
         )
+        if abs(rps_v - gp_v) >= 25:
+            ax2.annotate(
+                f"{rps_v:.0f}",
+                (x[i], rps_v),
+                textcoords="offset points",
+                xytext=(0, 7),
+                ha="center",
+                fontsize=7.8,
+                color="#475569",
+            )
 
     ax2_r = ax2.twinx()
-    ax2_r.plot(x, err, marker="^", linewidth=2.2, linestyle="-.", color="#dc2626", label="Real Error Rate (5xx/Timeout %)")
+    ax2_r.plot(x, err, marker="^", linewidth=2.2, linestyle="-.", color="#dc2626", label="Tasa de Error Real (5xx/Timeout %)" if es else "Real Error Rate (5xx/Timeout %)")
     if any(v > 0 for v in r429):
-        ax2_r.plot(x, r429, marker="s", linewidth=1.8, linestyle="--", color="#d97706", label="Rate Limited (HTTP 429 %)")
-    ax2_r.set_ylabel("Error / Rejection Rate (%)", color="#dc2626")
+        ax2_r.plot(x, r429, marker="s", linewidth=1.8, linestyle="--", color="#d97706", label="Límite de Tasa (HTTP 429 %)" if es else "Rate Limited (HTTP 429 %)")
+    ax2_r.set_ylabel("Tasa de Error / Rechazo (%)" if es else "Error / Rejection Rate (%)", color="#dc2626")
     ax2_r.tick_params(axis="y", labelcolor="#dc2626")
     ax2_r.set_ylim(-1.0, max(max(err + r429, default=0.0) * 1.28, 10.0))
 
     h1, l1 = ax2.get_legend_handles_labels()
     h2, l2 = ax2_r.get_legend_handles_labels()
-    ax2.legend(h1 + h2, l1 + l2, loc="upper left", frameon=True)
+    ax2.legend(h1 + h2, l1 + l2, loc="upper left", frameon=True, fontsize=8.4)
 
     plt.tight_layout()
     out_path = charts_dir / "02_stress_performance_curve_knee.png"
@@ -710,34 +773,43 @@ def plot_spike_recovery(
         ax.axvspan(t_spike_start, t_peak_end, color="#fee2e2", alpha=0.40)
         ax.axvspan(t_rec_start, max(t) + 2, color="#dcfce7", alpha=0.32)
 
+    es = CHART_LANG == "es"
     # Panel 1: Latency over time + Active VUs on secondary axis
-    ax1.plot(t, p99, linewidth=1.8, linestyle=":", color="#991b1b", label="p99 Latency (ms)")
-    ax1.plot(t, p95, linewidth=2.4, color="#ea580c", label="p95 Latency (ms)")
-    ax1.plot(t, p50, linewidth=2.0, color="#1d4ed8", label="p50 Median (ms)")
+    ax1.plot(t, p99, linewidth=1.8, linestyle=":", color="#991b1b", label="Latencia p99 (ms)" if es else "p99 Latency (ms)")
+    ax1.plot(t, p95, linewidth=2.4, color="#ea580c", label="Latencia p95 (ms)" if es else "p95 Latency (ms)")
+    ax1.plot(t, p50, linewidth=2.0, color="#1d4ed8", label="Mediana p50 (ms)" if es else "p50 Median (ms)")
 
     y_max = max(max(p99), max(p95), 100.0)
     ax1.set_ylim(0, y_max * 1.28)
-    ax1.set_ylabel("Response Time (ms)")
+    ax1.set_ylabel("Tiempo de Respuesta (ms)" if es else "Response Time (ms)")
     ax1.grid(True, linestyle="--", alpha=0.35)
 
     # Phase headers placed cleanly at top without intersecting vertical recovery line or legend
-    ax1.text(t_spike_start * 0.5, y_max * 1.21, "Pre-Spike\nBaseline", ha="center", va="top", fontsize=9.0, fontweight="bold", color="#0369a1")
-    ax1.text((t_spike_start + t_peak_end) * 0.5, y_max * 1.21, f"Spike Peak\n({meta['spike_vus']} VUs)", ha="center", va="top", fontsize=9.0, fontweight="bold", color="#b91c1c")
+    ax1.text(
+        t_spike_start * 0.5, y_max * 1.21,
+        "Pre-Pico\nLínea Base" if es else "Pre-Spike\nBaseline",
+        ha="center", va="top", fontsize=9.0, fontweight="bold", color="#0369a1",
+    )
+    ax1.text(
+        (t_spike_start + t_peak_end) * 0.5, y_max * 1.21,
+        f"Pico Súbito\n({meta['spike_vus']} VUs)" if es else f"Spike Peak\n({meta['spike_vus']} VUs)",
+        ha="center", va="top", fontsize=9.0, fontweight="bold", color="#b91c1c",
+    )
 
     if rec_time is not None:
         t_rec_done = t_rec_start + rec_time
         ax1.axvline(t_rec_done, color="#15803d", linestyle="--", linewidth=1.8)
         ax2.axvline(t_rec_done, color="#15803d", linestyle="--", linewidth=1.8)
         rec_x = min(max(t) - 6.0, max(t_rec_done + (max(t) - t_rec_done) * 0.48, t_rec_start + 8.0))
-        rec_label = f"Post-Spike Recovery\n(Recovered in {rec_time:.0f}s)"
+        rec_label = f"Recuperación Post-Pico\n(Estabilizado en {rec_time:.0f}s)" if es else f"Post-Spike Recovery\n(Recovered in {rec_time:.0f}s)"
     else:
         rec_x = (t_rec_start + max(t)) * 0.5
-        rec_label = "Post-Spike Recovery\n(Still stabilizing)"
+        rec_label = "Recuperación Post-Pico\n(Aún estabilizando)" if es else "Post-Spike Recovery\n(Still stabilizing)"
     ax1.text(rec_x, y_max * 1.21, rec_label, ha="center", va="top", fontsize=9.0, fontweight="bold", color="#15803d")
 
     ax1_r = ax1.twinx()
-    ax1_r.plot(t, vus, linewidth=1.9, linestyle="--", color="#475569", alpha=0.85, label="Active VUs")
-    ax1_r.set_ylabel("Active Virtual Users (VUs)", color="#475569")
+    ax1_r.plot(t, vus, linewidth=1.9, linestyle="--", color="#475569", alpha=0.85, label="VUs Activos" if es else "Active VUs")
+    ax1_r.set_ylabel("Usuarios Virtuales Activos (VUs)" if es else "Active Virtual Users (VUs)", color="#475569")
     ax1_r.tick_params(axis="y", labelcolor="#475569")
     ax1_r.set_ylim(0, max(max(vus, default=100.0) * 1.28, 50.0))
 
@@ -753,22 +825,26 @@ def plot_spike_recovery(
         frameon=True,
     )
     ax1.set_title(
-        f"GeoPicto Spike Test — Surge ({meta['base_vus']} → {meta['spike_vus']} → {meta['base_vus']} VUs) & Recovery ({run_label})",
+        (
+            f"Prueba de Picos GeoPicto — Ráfaga ({meta['base_vus']} → {meta['spike_vus']} → {meta['base_vus']} VUs) y Recuperación ({run_label})"
+            if es
+            else f"GeoPicto Spike Test — Surge ({meta['base_vus']} → {meta['spike_vus']} → {meta['base_vus']} VUs) & Recovery ({run_label})"
+        ),
         pad=32,
     )
 
     # Panel 2: Throughput (RPS) & Error Rate (%)
-    ax2.plot(t, rps, linewidth=2.3, color="#0284c7", label="Throughput (req/s)")
-    ax2.set_xlabel("Elapsed Time (seconds)")
-    ax2.set_ylabel("Throughput (req/s)", color="#0284c7")
+    ax2.plot(t, rps, linewidth=2.3, color="#0284c7", label="Rendimiento total (req/s)" if es else "Throughput (req/s)")
+    ax2.set_xlabel("Tiempo Transcurrido (segundos)" if es else "Elapsed Time (seconds)")
+    ax2.set_ylabel("Rendimiento (req/s)" if es else "Throughput (req/s)", color="#0284c7")
     ax2.tick_params(axis="y", labelcolor="#0284c7")
     ax2.set_ylim(0, max(max(rps, default=10.0) * 1.25, 10.0))
     ax2.grid(True, linestyle="--", alpha=0.35)
 
     ax2_r = ax2.twinx()
     ax2_r.fill_between(t, err, color="#dc2626", alpha=0.18)
-    ax2_r.plot(t, err, linewidth=2.0, color="#dc2626", label="Error Rate (%)")
-    ax2_r.set_ylabel("Error Rate (%)", color="#dc2626")
+    ax2_r.plot(t, err, linewidth=2.0, color="#dc2626", label="Tasa de Error (%)" if es else "Error Rate (%)")
+    ax2_r.set_ylabel("Tasa de Error (%)" if es else "Error Rate (%)", color="#dc2626")
     ax2_r.tick_params(axis="y", labelcolor="#dc2626")
     ax2_r.set_ylim(-0.5, max(max(err, default=0.0) * 1.3, 10.0))
 
@@ -792,7 +868,14 @@ def plot_flows_comparison(
     if not flow_rows:
         return None
 
-    labels = [r["short_label"] for r in flow_rows]
+    es = CHART_LANG == "es"
+    flow_es_map = {
+        "nearby_read": "Lectura Nearby\n(PostGIS + Caché)",
+        "write_events": "Escritura + Eventos\n(RabbitMQ)",
+        "auth_login": "Login Auth\n(Argon2id)",
+        "network_graphql": "Grafo Social\n(GraphQL+Mongo)",
+    }
+    labels = [flow_es_map.get(r["flow"], r["short_label"]) if es else r["short_label"] for r in flow_rows]
     x = np.arange(len(flow_rows))
     width = 0.25
 
@@ -804,7 +887,7 @@ def plot_flows_comparison(
     max_lat = max(p99 + p95 + [10.0])
 
     for idx, (name, vals, color) in enumerate([
-        ("p50 (Median)", p50, "#2563eb"),
+        ("p50 (Mediana)" if es else "p50 (Median)", p50, "#2563eb"),
         ("p95", p95, "#f59e0b"),
         ("p99", p99, "#dc2626"),
     ]):
@@ -819,10 +902,11 @@ def plot_flows_comparison(
                 fontsize=8.0,
             )
 
-    ax1.set_title(f"Latency by Architectural Flow ({ref_label})")
+    ref_lbl = ref_label.replace("Load Test", "Prueba de Carga").replace("Stress Test", "Prueba de Estrés") if es else ref_label
+    ax1.set_title(f"Latencia por Flujo Arquitectónico ({ref_lbl})" if es else f"Latency by Architectural Flow ({ref_label})")
     ax1.set_xticks(x)
     ax1.set_xticklabels(labels)
-    ax1.set_ylabel("Response Time (ms)")
+    ax1.set_ylabel("Tiempo de Respuesta (ms)" if es else "Response Time (ms)")
     ax1.set_ylim(0, max_lat * 1.24)
     ax1.grid(axis="y", linestyle="--", alpha=0.35)
     ax1.legend(loc="upper left", frameon=True)
@@ -837,20 +921,23 @@ def plot_flows_comparison(
         ax2.text(
             bar.get_x() + bar.get_width() / 2.0,
             share + 1.5,
-            f"{share:.1f}%\n({c} reqs)",
+            f"{share:.1f}%\n({c} pet.)" if es else f"{share:.1f}%\n({c} reqs)",
             ha="center",
             va="bottom",
             fontsize=8.2,
             color="#0f172a",
         )
-    ax2.set_title("Workload Distribution by Flow")
+    ax2.set_title("Distribución de Carga por Flujo" if es else "Workload Distribution by Flow")
     ax2.set_xticks(x)
     ax2.set_xticklabels(labels)
-    ax2.set_ylabel("Share of Total Requests (%)")
+    ax2.set_ylabel("Proporción de Peticiones (%)" if es else "Share of Total Requests (%)")
     ax2.set_ylim(0, max(shares + [10.0]) * 1.28)
     ax2.grid(axis="y", linestyle="--", alpha=0.35)
 
-    fig.suptitle(f"GeoPicto Architectural Flow Comparison ({run_label})", fontsize=14, fontweight="bold", y=0.99)
+    fig.suptitle(
+        f"Comparación de Flujos Arquitectónicos GeoPicto ({run_label})" if es else f"GeoPicto Architectural Flow Comparison ({run_label})",
+        fontsize=14, fontweight="bold", y=0.99,
+    )
     plt.tight_layout(rect=[0, 0, 1, 0.94])
     out_path = charts_dir / "04_flows_latency_comparison.png"
     plt.savefig(out_path, dpi=180)
@@ -876,8 +963,8 @@ def plot_resources_dashboard(
     top_cpu = sorted(prof_rows, key=lambda r: r["cpu_peak_pct"], reverse=True)[:10]
     top_mem = sorted(prof_rows, key=lambda r: r["mem_peak_mb"], reverse=True)[:10]
 
-    fig = plt.figure(figsize=(14.0, 9.8))
-    gs = fig.add_gridspec(2, 2, height_ratios=[1.12, 1.0], hspace=0.48, wspace=0.28)
+    fig = plt.figure(figsize=(14.4, 9.8))
+    gs = fig.add_gridspec(2, 2, height_ratios=[1.12, 1.0], hspace=0.48, wspace=0.40)
     ax_cpu = fig.add_subplot(gs[0, 0])
     ax_mem = fig.add_subplot(gs[0, 1])
     ax_ts = fig.add_subplot(gs[1, :])
@@ -889,15 +976,20 @@ def plot_resources_dashboard(
     c_avg = [r["cpu_avg_pct"] for r in reversed(top_cpu)]
     c_colors = [TIER_COLORS.get(r["tier"], "#64748b") for r in reversed(top_cpu)]
 
-    ax_cpu.barh(y_cpu, c_peak, height=0.62, color=c_colors, alpha=0.45, label="Peak CPU (%)")
-    ax_cpu.barh(y_cpu, c_avg, height=0.62, color=c_colors, alpha=0.95, label="Avg CPU (%)")
+    es = CHART_LANG == "es"
+    prof_label_es = {"stress": "Estrés", "load": "Carga", "spike": "Picos"}.get(target_profile, target_profile.title())
+    ax_cpu.barh(y_cpu, c_peak, height=0.62, color=c_colors, alpha=0.45, label="CPU Pico (%)" if es else "Peak CPU (%)")
+    ax_cpu.barh(y_cpu, c_avg, height=0.62, color=c_colors, alpha=0.95, label="CPU Prom (%)" if es else "Avg CPU (%)")
     max_cpu = max(c_peak + [10.0])
     for i, (pk, av) in enumerate(zip(c_peak, c_avg)):
         ax_cpu.text(pk + max_cpu * 0.015, i, f"{av:.0f}% / {pk:.0f}%", va="center", fontsize=8.2, color="#0f172a")
     ax_cpu.set_yticks(y_cpu)
     ax_cpu.set_yticklabels(c_names)
-    ax_cpu.set_xlabel("CPU Utilization (% of single core; >100% = multi-core)")
-    ax_cpu.set_title(f"Top 10 Containers by CPU ({target_profile.title()} Test — Avg / Peak)")
+    ax_cpu.set_xlabel("Uso de CPU (% de núcleo; >100% = multinúcleo)" if es else "CPU Utilization (% of single core; >100% = multi-core)")
+    ax_cpu.set_title(
+        f"Top 10 por CPU — {prof_label_es} (Prom / Pico)"
+        if es else f"Top 10 Containers by CPU ({target_profile.title()} Test — Avg / Peak)"
+    )
     ax_cpu.set_xlim(0, max_cpu * 1.28)
     ax_cpu.grid(axis="x", linestyle="--", alpha=0.35)
 
@@ -915,13 +1007,17 @@ def plot_resources_dashboard(
         ax_mem.text(pk + max_mem * 0.015, i, f"{av:.0f} / {pk:.0f} MB", va="center", fontsize=8.2, color="#0f172a")
     ax_mem.set_yticks(y_mem)
     ax_mem.set_yticklabels(m_names)
-    ax_mem.set_xlabel("Memory Usage (MiB)")
-    ax_mem.set_title(f"Top 10 Containers by Memory ({target_profile.title()} Test — Avg / Peak)")
+    ax_mem.set_xlabel("Uso de Memoria (MiB)" if es else "Memory Usage (MiB)")
+    ax_mem.set_title(
+        f"Top 10 por Memoria — {prof_label_es} (Prom / Pico)"
+        if es else f"Top 10 Containers by Memory ({target_profile.title()} Test — Avg / Peak)"
+    )
     ax_mem.set_xlim(0, max_mem * 1.32)
     ax_mem.grid(axis="x", linestyle="--", alpha=0.35)
 
     # Shared Tier Legend
-    tier_patches = [mpatches.Patch(color=TIER_COLORS[k], label=TIER_LABELS[k]) for k in ("edge", "microservices", "databases", "infra")]
+    t_labels = TIER_LABELS_ES if es else TIER_LABELS_EN
+    tier_patches = [mpatches.Patch(color=TIER_COLORS[k], label=t_labels[k]) for k in ("edge", "microservices", "databases", "infra")]
     ax_mem.legend(handles=tier_patches, loc="lower right", frameon=True, fontsize=8.2)
 
     # Bottom panel: CPU % timeline of Top 6 active services
@@ -954,14 +1050,22 @@ def plot_resources_dashboard(
         clean_lbl = plabel.replace("stress_", "").replace("load_", "").replace("vus", " VUs")
         ax_ts.text(px + 1.2, max_ts_cpu * 1.14, clean_lbl, fontsize=8.3, fontweight="bold", color="#475569", va="top")
 
-    ax_ts.set_title(f"CPU Utilization Timeline — Top 6 Active Containers ({target_profile.title()} Test)", pad=30)
-    ax_ts.set_xlabel("Elapsed Time (seconds)")
-    ax_ts.set_ylabel("CPU Utilization (%)")
+    ax_ts.set_title(
+        f"Línea de Tiempo de CPU — Top 6 Contenedores Activos (Prueba de {prof_label_es})"
+        if es else f"CPU Utilization Timeline — Top 6 Active Containers ({target_profile.title()} Test)",
+        pad=30,
+    )
+    ax_ts.set_xlabel("Tiempo Transcurrido (segundos)" if es else "Elapsed Time (seconds)")
+    ax_ts.set_ylabel("Uso de CPU (%)" if es else "CPU Utilization (%)")
     ax_ts.set_ylim(0, max_ts_cpu * 1.24)
     ax_ts.grid(True, linestyle="--", alpha=0.35)
     ax_ts.legend(loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=6, frameon=True, fontsize=8.6)
 
-    fig.suptitle(f"GeoPicto Container Hardware Telemetry Dashboard ({run_label})", fontsize=14, fontweight="bold", y=0.985)
+    fig.suptitle(
+        f"Tablero de Telemetría de Hardware por Contenedor GeoPicto ({run_label})"
+        if es else f"GeoPicto Container Hardware Telemetry Dashboard ({run_label})",
+        fontsize=14, fontweight="bold", y=0.985,
+    )
     out_path = charts_dir / "05_resources_cpu_ram_top.png"
     plt.savefig(out_path, dpi=180, bbox_inches="tight")
     plt.close(fig)
@@ -976,6 +1080,10 @@ def plot_p2_vs_p3_tradeoff(
     charts_dir: Path,
     p2_label: str,
     p3_label: str,
+    baseline_tag: str = "",
+    target_tag: str = "",
+    chart_title: str = "",
+    out_filename: str = "",
 ) -> Path | None:
     p2_map = {r["vus"]: r for r in p2_stress}
     p3_map = {r["vus"]: r for r in p3_stress}
@@ -983,72 +1091,107 @@ def plot_p2_vs_p3_tradeoff(
     if not common_vus:
         return None
 
+    es = CHART_LANG == "es"
+    is_p3_vs_p4 = ("p3" in p2_label.lower() and "p4" in p3_label.lower())
+    b_tag = baseline_tag or ("P3" if is_p3_vs_p4 else "P2")
+    t_tag = target_tag or ("P4" if is_p3_vs_p4 else "P3")
+
     x = np.arange(len(common_vus))
     vus_labels = [str(v) for v in common_vus]
     p2_p95 = [p2_map[v]["p95_ms"] for v in common_vus]
     p3_p95 = [p3_map[v]["p95_ms"] for v in common_vus]
-    p2_rps = [p2_map[v]["rps"] for v in common_vus]
-    p3_rps = [p3_map[v]["rps"] for v in common_vus]
     p2_err = [p2_map[v]["real_error_pct"] for v in common_vus]
     p3_err = [p3_map[v]["real_error_pct"] for v in common_vus]
+    p2_gp = [p2_map[v]["rps"] * (1.0 - p2_map[v]["real_error_pct"] / 100.0) for v in common_vus]
+    p3_gp = [p3_map[v]["rps"] * (1.0 - p3_map[v]["real_error_pct"] / 100.0) for v in common_vus]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.8))
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.4, 5.9))
 
     # Panel 1: p95 Latency Comparison
-    ax1.plot(x, p2_p95, marker="o", linewidth=2.4, color="#0284c7", label=f"{p2_label} (P2 HTTP Baseline)")
-    ax1.plot(x, p3_p95, marker="s", linewidth=2.4, linestyle="--", color="#7c3aed", label=f"{p3_label} (P3 HTTPS + Security)")
+    b_leg = f"{b_tag} ({p2_label})"
+    t_leg = f"{t_tag} ({p3_label})"
+    ax1.plot(x, p2_p95, marker="o", linewidth=2.4, color="#0284c7", label=b_leg)
+    ax1.plot(x, p3_p95, marker="s", linewidth=2.4, linestyle="--", color="#7c3aed", label=t_leg)
 
     max_y = max(p2_p95 + p3_p95 + [100.0])
     for i, (y2, y3) in enumerate(zip(p2_p95, p3_p95)):
         delta = y3 - y2
-        sign = "+" if delta >= 0 else ""
+        rounded = int(round(delta))
+        delta_txt = "0 ms" if rounded == 0 else (f"+{rounded} ms" if rounded > 0 else f"{rounded} ms")
+        color_lbl = "#15803d" if rounded < -50 else "#5b21b6"
         ax1.annotate(
-            f"{sign}{delta:.0f} ms",
+            delta_txt,
             (x[i], max(y2, y3)),
             textcoords="offset points",
-            xytext=(0, 9),
+            xytext=(0, 11),
             ha="center",
-            fontsize=8.2,
-            color="#5b21b6",
+            fontsize=8.3,
+            fontweight="bold" if abs(rounded) >= 500 else "normal",
+            color=color_lbl,
+            bbox=dict(facecolor="#ffffff", edgecolor="none", alpha=0.80, pad=1.2),
         )
 
-    ax1.set_title("p95 Latency Overhead (P2 Baseline vs. P3 Hardened)")
+    ax1.set_title(
+        f"Latencia p95 ({b_tag} vs. {t_tag})" if es else f"p95 Latency Comparison ({b_tag} vs. {t_tag})"
+    )
     ax1.set_xticks(x)
     ax1.set_xticklabels(vus_labels)
-    ax1.set_xlabel("Concurrent Virtual Users (VUs)")
-    ax1.set_ylabel("p95 Response Time (ms)")
+    ax1.set_xlabel("Usuarios Virtuales Concurrentes (VUs)" if es else "Concurrent Virtual Users (VUs)")
+    ax1.set_ylabel("Tiempo de Respuesta p95 (ms)" if es else "p95 Response Time (ms)")
     ax1.set_ylim(0, max_y * 1.25)
     ax1.grid(True, linestyle="--", alpha=0.35)
     ax1.legend(loc="upper left", frameon=True)
 
-    # Panel 2: Throughput (RPS) & Error Rate Comparison
+    # Panel 2: Goodput (successful req/s) & Error Rate Comparison
     width = 0.36
-    ax2.bar(x - width / 2, p2_rps, width, color="#0284c7", alpha=0.85, label=f"{p2_label} Throughput (req/s)")
-    ax2.bar(x + width / 2, p3_rps, width, color="#7c3aed", alpha=0.85, label=f"{p3_label} Throughput (req/s)")
+    b_bar_lbl = f"{b_tag} Goodput útil (req/s)" if es else f"{b_tag} Goodput (2xx req/s)"
+    t_bar_lbl = f"{t_tag} Goodput útil (req/s)" if es else f"{t_tag} Goodput (2xx req/s)"
+    bars_b = ax2.bar(x - width / 2, p2_gp, width, color="#0284c7", alpha=0.86, label=b_bar_lbl)
+    bars_t = ax2.bar(x + width / 2, p3_gp, width, color="#7c3aed", alpha=0.86, label=t_bar_lbl)
+    max_gp = max(p2_gp + p3_gp + [10.0])
+    for bar, val in zip(bars_b, p2_gp):
+        ax2.text(bar.get_x() + bar.get_width() / 2.0, val + max_gp * 0.015, f"{val:.0f}", ha="center", va="bottom", fontsize=7.6, color="#0369a1")
+    for bar, val in zip(bars_t, p3_gp):
+        ax2.text(bar.get_x() + bar.get_width() / 2.0, val + max_gp * 0.015, f"{val:.0f}", ha="center", va="bottom", fontsize=7.6, color="#5b21b6")
+
     ax2.set_title(
-        f"Throughput & Knee Shift (P2 Knee: {p2_knee.get('knee_vus', 'N/A')} VUs vs. P3 Knee: {p3_knee.get('knee_vus', 'N/A')} VUs)"
+        (
+            f"Goodput Útil y Error ({b_tag} Rodilla: {p2_knee.get('knee_vus', 'N/A')} VUs vs. {t_tag}: {p3_knee.get('knee_vus', 'N/A')} VUs)"
+            if es
+            else f"Goodput & Knee Shift ({b_tag} Knee: {p2_knee.get('knee_vus', 'N/A')} VUs vs. {t_tag} Knee: {p3_knee.get('knee_vus', 'N/A')} VUs)"
+        )
     )
     ax2.set_xticks(x)
     ax2.set_xticklabels(vus_labels)
-    ax2.set_xlabel("Concurrent Virtual Users (VUs)")
-    ax2.set_ylabel("Throughput (req/s)")
-    ax2.set_ylim(0, max(p2_rps + p3_rps + [10.0]) * 1.28)
+    ax2.set_xlabel("Usuarios Virtuales Concurrentes (VUs)" if es else "Concurrent Virtual Users (VUs)")
+    ax2.set_ylabel("Goodput Exitoso — 2xx (req/s)" if es else "Successful Goodput — 2xx (req/s)")
+    ax2.set_ylim(0, max_gp * 1.32)
     ax2.grid(axis="y", linestyle="--", alpha=0.35)
 
     ax2_r = ax2.twinx()
-    ax2_r.plot(x, p2_err, marker="^", linewidth=1.8, color="#0369a1", linestyle=":", label=f"{p2_label} Error %")
-    ax2_r.plot(x, p3_err, marker="v", linewidth=2.0, color="#dc2626", linestyle="-.", label=f"{p3_label} Error %")
-    ax2_r.set_ylabel("Real Error Rate (%)", color="#dc2626")
+    ax2_r.plot(x, p2_err, marker="^", linewidth=1.8, color="#0369a1", linestyle=":", label=f"{b_tag} Error %")
+    ax2_r.plot(x, p3_err, marker="v", linewidth=2.0, color="#dc2626", linestyle="-.", label=f"{t_tag} Error % (incl. 503 CB)")
+    ax2_r.set_ylabel("Tasa de Error Real (%)" if es else "Real Error Rate (%)", color="#dc2626")
     ax2_r.tick_params(axis="y", labelcolor="#dc2626")
     ax2_r.set_ylim(-1.0, max(p2_err + p3_err + [10.0]) * 1.28)
 
     h1, l1 = ax2.get_legend_handles_labels()
     h2, l2 = ax2_r.get_legend_handles_labels()
-    ax2.legend(h1 + h2, l1 + l2, loc="upper left", frameon=True, fontsize=8.2)
+    ax2.legend(h1 + h2, l1 + l2, loc="upper left", frameon=True, fontsize=8.0)
 
-    fig.suptitle("GeoPicto Architectural Trade-off: Security Hardening vs. Performance", fontsize=14, fontweight="bold", y=0.99)
+    default_title = (
+        f"Comparativa de Desempeño GeoPicto: {b_tag} vs. {t_tag} (Mismo Host Apple M5)"
+        if (es and is_p3_vs_p4)
+        else (
+            f"Comparativa Arquitectónica GeoPicto: {b_tag} vs. {t_tag}"
+            if es
+            else f"GeoPicto Architectural Performance Comparison: {b_tag} vs. {t_tag}"
+        )
+    )
+    fig.suptitle(chart_title or default_title, fontsize=14, fontweight="bold", y=0.99)
     plt.tight_layout(rect=[0, 0, 1, 0.94])
-    out_path = charts_dir / "06_p2_vs_p3_security_tradeoff.png"
+    fname = out_filename or ("06_p3_vs_p4_performance_comparison.png" if is_p3_vs_p4 else "06_p2_vs_p3_security_tradeoff.png")
+    out_path = charts_dir / fname
     plt.savefig(out_path, dpi=180)
     plt.close(fig)
     return out_path
@@ -1582,13 +1725,17 @@ def run_comparison(p2_dir: Path, p3_dir: Path, out_dir: Path) -> None:
 
 
 def main() -> None:
+    global CHART_LANG
     parser = argparse.ArgumentParser(
-        description="Analyze GeoPicto k6 + Docker stats performance results and generate English charts & report."
+        description="Analyze GeoPicto k6 + Docker stats performance results and generate charts & report."
     )
     parser.add_argument("run_dir", nargs="?", help="Path to a single performance run directory (e.g. performance/results/p3-hardened)")
-    parser.add_argument("--compare", nargs=2, metavar=("P2_DIR", "P3_DIR"), help="Compare Prototype 2 baseline run vs. Prototype 3 hardened run")
-    parser.add_argument("--out", help="Output directory for --compare (defaults to P3_DIR)")
+    parser.add_argument("--compare", nargs=2, metavar=("BASE_DIR", "TARGET_DIR"), help="Compare baseline run vs. target run (e.g. P3 vs P4)")
+    parser.add_argument("--out", help="Output directory for --compare (defaults to TARGET_DIR)")
+    parser.add_argument("--lang", choices=["en", "es"], default="en", help="Chart language (default: en)")
     args = parser.parse_args()
+
+    CHART_LANG = args.lang
 
     if args.compare:
         p2_dir = Path(args.compare[0]).resolve()

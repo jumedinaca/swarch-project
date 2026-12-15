@@ -1,0 +1,360 @@
+{
+    "metrics": {
+        "flow_graphql_duration": {
+            "p(99)": 280.30832,
+            "avg": 19.948380234505876,
+            "min": 3.793,
+            "med": 6.925,
+            "max": 331.77,
+            "p(90)": 17.995400000000014,
+            "p(95)": 110.78399999999928,
+            "thresholds": {
+                "p(95)<800": false
+            }
+        },
+        "flow_nearby_duration": {
+            "p(99)": 242.9834,
+            "avg": 16.003894665766346,
+            "min": 0.98,
+            "med": 4.605,
+            "max": 447.857,
+            "p(90)": 19.61,
+            "p(95)": 82.367,
+            "thresholds": {
+                "p(95)<800": false
+            }
+        },
+        "iterations": {
+            "count": 2995,
+            "rate": 96.04288252172502
+        },
+        "flow_nearby_reqs": {
+            "count": 1481,
+            "rate": 47.4923235441318
+        },
+        "http_req_failed": {
+            "passes": 0,
+            "fails": 2995,
+            "value": 0
+        },
+        "auth_login_ok_duration": {
+            "p(95)": 243.218,
+            "p(99)": 476.6587999999999,
+            "avg": 72.14345977011497,
+            "min": 29.186,
+            "med": 46.14,
+            "max": 548.883,
+            "p(90)": 107.455
+        },
+        "unexpected_status_rate": {
+            "passes": 0,
+            "fails": 2995,
+            "value": 0
+        },
+        "write_put_rating_duration": {
+            "p(90)": 9.877,
+            "p(95)": 75.91099999999989,
+            "p(99)": 227.99029999999996,
+            "avg": 12.523758308157095,
+            "min": 2,
+            "med": 3.594,
+            "max": 258.981
+        },
+        "http_req_connecting": {
+            "avg": 0.04238530884808014,
+            "min": 0,
+            "med": 0,
+            "max": 1.839,
+            "p(90)": 0,
+            "p(95)": 0,
+            "p(99)": 1.4504199999999998
+        },
+        "rate_limited_rate": {
+            "passes": 0,
+            "fails": 2995,
+            "value": 0
+        },
+        "write_post_message_duration": {
+            "p(90)": 7.2752000000000026,
+            "p(95)": 22.57884999999997,
+            "p(99)": 222.02737999999997,
+            "avg": 10.706664473684208,
+            "min": 1.679,
+            "med": 2.921,
+            "max": 254.961
+        },
+        "flow_auth_duration": {
+            "avg": 71.6464822695036,
+            "min": 29.186,
+            "med": 46.2795,
+            "max": 548.883,
+            "p(90)": 106.20320000000004,
+            "p(95)": 240.92914999999942,
+            "p(99)": 469.6832299999999,
+            "thresholds": {
+                "p(95)<1500": false
+            }
+        },
+        "flow_write_reqs": {
+            "count": 635,
+            "rate": 20.36301515903018
+        },
+        "http_req_waiting": {
+            "min": 0.955,
+            "med": 5.369,
+            "max": 548.864,
+            "p(90)": 46.077400000000004,
+            "p(95)": 93.39639999999997,
+            "p(99)": 270.07099999999986,
+            "avg": 21.026616360601068
+        },
+        "nearby_results_count": {
+            "max": 100,
+            "p(90)": 100,
+            "p(95)": 100,
+            "p(99)": 100,
+            "avg": 71.81060606060606,
+            "min": 0,
+            "med": 100
+        },
+        "flow_auth_reqs": {
+            "count": 282,
+            "rate": 9.043102795033874
+        },
+        "http_req_blocked": {
+            "avg": 1.4237953255425515,
+            "min": 0.001,
+            "med": 0.004,
+            "max": 134.895,
+            "p(90)": 0.008,
+            "p(95)": 0.014,
+            "p(99)": 50.667539999999995
+        },
+        "http_reqs": {
+            "count": 2995,
+            "rate": 96.04288252172502
+        },
+        "checks": {
+            "passes": 5990,
+            "fails": 0,
+            "value": 1
+        },
+        "vus": {
+            "value": 7,
+            "min": 7,
+            "max": 100
+        },
+        "iteration_duration": {
+            "p(90)": 1182.1170332,
+            "p(95)": 1202.0108413,
+            "p(99)": 1385.14705298,
+            "avg": 1020.2314931048402,
+            "min": 802.799834,
+            "med": 1016.305292,
+            "max": 1753.816292
+        },
+        "data_sent": {
+            "count": 1290369,
+            "rate": 41379.21812242931
+        },
+        "nearby_payload_bytes": {
+            "min": 3,
+            "med": 40945.5,
+            "max": 41616,
+            "p(90)": 41335.9,
+            "p(95)": 41471.75,
+            "p(99)": 41575.38,
+            "avg": 29525.28787878788
+        },
+        "auth_login_rejected_duration": {
+            "avg": 65.46976190476191,
+            "min": 30.905,
+            "med": 48.333,
+            "max": 378.666,
+            "p(90)": 74.034,
+            "p(95)": 84.883,
+            "p(99)": 319.90939999999995
+        },
+        "graphql_error_rate": {
+            "fails": 597,
+            "passes": 0,
+            "value": 0
+        },
+        "flow_write_duration": {
+            "min": 1.679,
+            "med": 3.161,
+            "max": 258.981,
+            "p(90)": 9.551400000000006,
+            "p(95)": 49.67899999999992,
+            "p(99)": 228.05671999999996,
+            "avg": 11.65384251968505,
+            "thresholds": {
+                "p(95)<1000": false
+            }
+        },
+        "http_req_duration": {
+            "p(99)": 270.1683199999998,
+            "avg": 21.106994657762964,
+            "min": 0.98,
+            "med": 5.449,
+            "max": 548.883,
+            "p(90)": 46.132400000000004,
+            "p(95)": 93.49679999999996,
+            "thresholds": {
+                "p(95)<1000": false
+            }
+        },
+        "vus_max": {
+            "value": 100,
+            "min": 100,
+            "max": 100
+        },
+        "http_req_receiving": {
+            "p(95)": 0.11929999999999986,
+            "p(99)": 0.26011999999999996,
+            "avg": 0.06053088480801362,
+            "min": 0.008,
+            "med": 0.039,
+            "max": 13.997,
+            "p(90)": 0.08
+        },
+        "http_req_tls_handshaking": {
+            "p(99)": 47.0224,
+            "avg": 1.3071886477462435,
+            "min": 0,
+            "med": 0,
+            "max": 131.579,
+            "p(90)": 0,
+            "p(95)": 0
+        },
+        "http_req_duration{expected_response:true}": {
+            "med": 5.449,
+            "max": 548.883,
+            "p(90)": 46.132400000000004,
+            "p(95)": 93.49679999999996,
+            "p(99)": 270.1683199999998,
+            "avg": 21.106994657762964,
+            "min": 0.98
+        },
+        "flow_graphql_reqs": {
+            "count": 597,
+            "rate": 19.14444102352916
+        },
+        "data_received": {
+            "count": 44542132,
+            "rate": 1428365.5261913752
+        },
+        "real_error_rate": {
+            "fails": 2995,
+            "passes": 0,
+            "thresholds": {
+                "rate<0.01": false
+            },
+            "value": 0
+        },
+        "http_req_sending": {
+            "med": 0.015,
+            "max": 4.741,
+            "p(90)": 0.029,
+            "p(95)": 0.034,
+            "p(99)": 0.054,
+            "avg": 0.01984741235392335,
+            "min": 0.002
+        }
+    },
+    "setup_data": {
+        "tokens": {}
+    },
+    "root_group": {
+        "name": "",
+        "path": "",
+        "id": "d41d8cd98f00b204e9800998ecf8427e",
+        "groups": {},
+        "checks": {
+            "nearby: status esperado (200) o 429": {
+                "fails": 0,
+                "name": "nearby: status esperado (200) o 429",
+                "path": "::nearby: status esperado (200) o 429",
+                "id": "6feaa312231d933b6b75ac2dd2c78925",
+                "passes": 1481
+            },
+            "nearby: sin 5xx ni timeout": {
+                "name": "nearby: sin 5xx ni timeout",
+                "path": "::nearby: sin 5xx ni timeout",
+                "id": "ee32ecf09e6701f47157d71a3826988d",
+                "passes": 1481,
+                "fails": 0
+            },
+            "write:rating: status esperado (200) o 429": {
+                "id": "17bfe86c4f290570d6954f37810697a5",
+                "passes": 331,
+                "fails": 0,
+                "name": "write:rating: status esperado (200) o 429",
+                "path": "::write:rating: status esperado (200) o 429"
+            },
+            "write:rating: sin 5xx ni timeout": {
+                "name": "write:rating: sin 5xx ni timeout",
+                "path": "::write:rating: sin 5xx ni timeout",
+                "id": "923c028911847156b22edef1c0fffe51",
+                "passes": 331,
+                "fails": 0
+            },
+            "write:post: status esperado (201) o 429": {
+                "name": "write:post: status esperado (201) o 429",
+                "path": "::write:post: status esperado (201) o 429",
+                "id": "34f3a0d474b7ebf75385d920a44b2cba",
+                "passes": 304,
+                "fails": 0
+            },
+            "write:post: sin 5xx ni timeout": {
+                "passes": 304,
+                "fails": 0,
+                "name": "write:post: sin 5xx ni timeout",
+                "path": "::write:post: sin 5xx ni timeout",
+                "id": "2444643396b1ea94c1ec26fb5147d717"
+            },
+            "graphql: status esperado (200) o 429": {
+                "name": "graphql: status esperado (200) o 429",
+                "path": "::graphql: status esperado (200) o 429",
+                "id": "e196352b2e196adef3db44b2553f2576",
+                "passes": 597,
+                "fails": 0
+            },
+            "graphql: sin 5xx ni timeout": {
+                "passes": 597,
+                "fails": 0,
+                "name": "graphql: sin 5xx ni timeout",
+                "path": "::graphql: sin 5xx ni timeout",
+                "id": "fa979e192e4458441c4c213bbd79a218"
+            },
+            "auth:rejected: status esperado (401) o 429": {
+                "id": "ae905582aaabf867ea6c37ede2dc24cd",
+                "passes": 21,
+                "fails": 0,
+                "name": "auth:rejected: status esperado (401) o 429",
+                "path": "::auth:rejected: status esperado (401) o 429"
+            },
+            "auth:rejected: sin 5xx ni timeout": {
+                "name": "auth:rejected: sin 5xx ni timeout",
+                "path": "::auth:rejected: sin 5xx ni timeout",
+                "id": "475091d92be844dca681d7204aeef4f9",
+                "passes": 21,
+                "fails": 0
+            },
+            "auth:ok: status esperado (200) o 429": {
+                "name": "auth:ok: status esperado (200) o 429",
+                "path": "::auth:ok: status esperado (200) o 429",
+                "id": "bc67265d3b0af724653aa29966d2aa07",
+                "passes": 261,
+                "fails": 0
+            },
+            "auth:ok: sin 5xx ni timeout": {
+                "path": "::auth:ok: sin 5xx ni timeout",
+                "id": "dfdcf5a8e23f55220763a7c7e6daa813",
+                "passes": 261,
+                "fails": 0,
+                "name": "auth:ok: sin 5xx ni timeout"
+            }
+        }
+    }
+}
