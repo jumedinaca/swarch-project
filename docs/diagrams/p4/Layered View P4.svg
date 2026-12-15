@@ -9,26 +9,10 @@
 <rect x="18" y="18" width="1374" height="1234" fill="#ffffff" stroke="#000000" stroke-width="1.2"/>
 <rect x="34" y="30" width="316" height="28" fill="#ffffff" stroke="#000000" stroke-width="1.1"/>
 <text x="192" y="48" font-size="13" font-weight="700" fill="#000000" text-anchor="middle">Vista de Capas - GeoPicto (Prototipo 4)</text>
-<!-- Leyenda -->
-<rect x="34" y="70" width="316" height="136" fill="#fafafa" stroke="#cbd5e1" stroke-width="1.0"/>
-<text x="46" y="88" font-size="10.2" font-weight="700" fill="#111111">Convenciones de la Vista</text>
-<rect x="46" y="97" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="57" y="106" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
-<text x="76" y="106" font-size="9.0" fill="#374151">Elemento nuevo o actualizado en Prototipo 4</text>
-<line x1="46" y1="123" x2="74" y2="123" stroke="#111111" stroke-width="1.3" stroke-dasharray="4,3" marker-end="url(#arrow-sm)"/>
-<text x="82" y="126" font-size="9.0" fill="#374151">Permitido usar (adyacente) / debajo (restringido)</text>
-<line x1="46" y1="143" x2="74" y2="143" stroke="#c2410c" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-orange)"/>
-<text x="82" y="146" font-size="9.0" fill="#c2410c">Bypass acotado T5 → T3 (LB L7 hacia /api/* y /api/ws)</text>
-<line x1="46" y1="163" x2="74" y2="163" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="5,3" marker-end="url(#arrow-red)"/>
-<text x="82" y="166" font-size="9.0" fill="#dc2626">Bypass acotado T3 → T1 (Redis DB 1 y Consul lb://)</text>
-<rect x="46" y="177" width="24" height="14" rx="2" fill="#fff2cc" stroke="#b45309" stroke-width="1.1"/>
-<text x="78" y="187" font-size="9.0" fill="#374151">Resiliencia activa: Circuit Breaker + Fallback (Resilience4j)</text>
 <!-- ================= T5: Borde / Proxy Inverso ================= -->
 <text x="386" y="54" font-size="12" font-weight="700" fill="#111111" text-anchor="end">T5</text>
 <rect x="402" y="34" width="494" height="176" fill="#ffe6cc" fill-opacity="0.45" stroke="#d79b00" stroke-width="1.3"/>
 <text x="412" y="51" font-size="12" font-weight="700" fill="#111111">Borde / Proxy Inverso</text>
-<rect x="866" y="39" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="877" y="48" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <rect x="418" y="60" width="462" height="138" fill="#ffffff" stroke="#d79b00" stroke-width="1.2"/>
 <rect x="418" y="60" width="462" height="24" fill="#ffe6cc" stroke="#d79b00" stroke-width="1.2"/>
 <text x="649" y="76" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">Proxy Inverso y Balanceador L7 (reverse-proxy — Nginx)</text>
@@ -36,13 +20,9 @@
 <text x="525.0" y="111.7" font-size="9.6" font-weight="700" fill="#111111" text-anchor="middle">Terminación TLS</text>
 <text x="525.0" y="123.5" font-size="8.7" font-weight="400" fill="#111111" text-anchor="middle">(HTTPS/WSS :443, HSTS, :80 → 301)</text>
 <rect x="642" y="94" width="224" height="40" fill="#ffffff" stroke="#666666" stroke-width="1.0"/>
-<rect x="841" y="97" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="852" y="106" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <text x="754.0" y="111.7" font-size="9.5" font-weight="700" fill="#111111" text-anchor="middle">Endurecimiento HTTP y Gzip</text>
 <text x="754.0" y="123.4" font-size="8.6" font-weight="400" fill="#111111" text-anchor="middle">(Cabeceras, 6M, JSON / GeoJSON)</text>
 <rect x="472" y="146" width="354" height="42" fill="#ffffff" stroke="#666666" stroke-width="1.0"/>
-<rect x="801" y="149" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="812" y="158" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <text x="649.0" y="159.1" font-size="9.6" font-weight="700" fill="#111111" text-anchor="middle">Balanceador L7 y Enrutamiento Inverso</text>
 <text x="649.0" y="170.8" font-size="8.6" font-weight="400" fill="#111111" text-anchor="middle">(upstream gateway_cluster ×2, least_conn, keepalive 64,</text>
 <text x="649.0" y="182.1" font-size="8.6" font-weight="400" fill="#111111" text-anchor="middle">reintento solo 502; rutas /, /account, /api, /api/ws)</text>
@@ -104,8 +84,6 @@
 <text x="330" y="496" font-size="12" font-weight="700" fill="#111111" text-anchor="end">T3</text>
 <rect x="346" y="476" width="598" height="208" fill="#e1d5e7" fill-opacity="0.35" stroke="#9673a6" stroke-width="1.3"/>
 <text x="356" y="493" font-size="12" font-weight="700" fill="#111111">Conexión</text>
-<rect x="914" y="481" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="925" y="490" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <rect x="362" y="502" width="566" height="168" fill="#ffffff" stroke="#9673a6" stroke-width="1.2"/>
 <rect x="362" y="502" width="566" height="24" fill="#e1d5e7" stroke="#9673a6" stroke-width="1.2"/>
 <text x="645" y="518" font-size="11" font-weight="700" fill="#111111" text-anchor="middle">Pipeline de Seguridad y Resiliencia (api-gateway ×2 — gateway-1, gateway-2)</text>
@@ -118,15 +96,11 @@
 <rect x="752" y="536" width="162" height="44" fill="#ffffff" stroke="#666666" stroke-width="1.0"/>
 <text x="833.0" y="555.7" font-size="9.5" font-weight="700" fill="#111111" text-anchor="middle">Limitador de Tasa</text>
 <text x="833.0" y="567.4" font-size="8.6" font-weight="400" fill="#111111" text-anchor="middle">(Token Bucket / 429, interop)</text>
-<rect x="388" y="604" width="244" height="54" rx="4" fill="#fff2cc" stroke="#b45309" stroke-width="1.2"/>
-<rect x="607" y="607" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="618" y="616" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
-<text x="510.0" y="623.2" font-size="9.6" font-weight="700" fill="#92400e" text-anchor="middle">Circuit Breaker y Fallback</text>
-<text x="510.0" y="634.8" font-size="8.5" font-weight="400" fill="#92400e" text-anchor="middle">(Resilience4j — 6 disyuntores por servicio,</text>
-<text x="510.0" y="646.0" font-size="8.5" font-weight="400" fill="#92400e" text-anchor="middle">TimeLimiter 3s/15s, 503 degraded: true)</text>
+<rect x="388" y="604" width="244" height="54" fill="#ffffff" stroke="#666666" stroke-width="1.0"/>
+<text x="510.0" y="623.2" font-size="9.6" font-weight="700" fill="#111111" text-anchor="middle">Circuit Breaker y Fallback</text>
+<text x="510.0" y="634.8" font-size="8.5" font-weight="400" fill="#111111" text-anchor="middle">(Resilience4j — 6 disyuntores por servicio,</text>
+<text x="510.0" y="646.0" font-size="8.5" font-weight="400" fill="#111111" text-anchor="middle">TimeLimiter 3s/15s, 503 degraded: true)</text>
 <rect x="662" y="604" width="244" height="54" fill="#ffffff" stroke="#666666" stroke-width="1.0"/>
-<rect x="881" y="607" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="892" y="616" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <text x="784.0" y="623.2" font-size="9.6" font-weight="700" fill="#111111" text-anchor="middle">Service Discovery y Balanceo</text>
 <text x="784.0" y="634.8" font-size="8.5" font-weight="400" fill="#111111" text-anchor="middle">(Consul lb:// / lb:ws://, caché 5s +</text>
 <text x="784.0" y="646.0" font-size="8.5" font-weight="400" fill="#111111" text-anchor="middle">LastKnownInstances, RouteLocator, CORS)</text>
@@ -148,24 +122,16 @@
 <text x="42" y="750" font-size="12" font-weight="700" fill="#111111" text-anchor="end">T2</text>
 <rect x="54" y="730" width="1114" height="260" fill="#dae8fc" fill-opacity="0.35" stroke="#6c8ebf" stroke-width="1.3"/>
 <text x="66" y="747" font-size="12" font-weight="700" fill="#111111">Lógica</text>
-<rect x="1138" y="735" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="1149" y="744" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <rect x="70" y="756" width="408" height="202" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.2"/>
 <rect x="70" y="756" width="408" height="36" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
 <text x="274" y="771" font-size="10.8" font-weight="700" fill="#111111" text-anchor="middle">Capas REST (auth ×2, messages ×2,</text>
 <text x="274" y="785" font-size="10.8" font-weight="700" fill="#111111" text-anchor="middle">profile, rating, reputation)</text>
-<rect x="452" y="761" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="463" y="770" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <rect x="84" y="804" width="178" height="58" fill="#ffffff" stroke="#666666" stroke-width="1.0"/>
-<rect x="237" y="807" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="248" y="816" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <text x="173.0" y="819.8" font-size="9.5" font-weight="700" fill="#111111" text-anchor="middle">Presentación</text>
 <text x="173.0" y="831.2" font-size="8.4" font-weight="400" fill="#111111" text-anchor="middle">(handler, schema, Interop Adapter:</text>
 <text x="173.0" y="842.3" font-size="8.4" font-weight="400" fill="#111111" text-anchor="middle">GeoJSON RFC 7946 / CloudEvents</text>
 <text x="173.0" y="853.4" font-size="8.4" font-weight="400" fill="#111111" text-anchor="middle">v1.0 / RFC 9457 en messages)</text>
 <rect x="286" y="804" width="178" height="58" fill="#ffffff" stroke="#666666" stroke-width="1.0"/>
-<rect x="439" y="807" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="450" y="816" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <text x="375.0" y="819.8" font-size="9.5" font-weight="700" fill="#111111" text-anchor="middle">Aplicación</text>
 <text x="375.0" y="831.2" font-size="8.4" font-weight="400" fill="#111111" text-anchor="middle">(service, revocación auth,</text>
 <text x="375.0" y="842.3" font-size="8.4" font-weight="400" fill="#111111" text-anchor="middle">Cache-Aside Manager + LIMIT e</text>
@@ -186,8 +152,6 @@
 <rect x="492" y="756" width="320" height="202" fill="#ffffff" stroke="#6c8ebf" stroke-width="1.2"/>
 <rect x="492" y="756" width="320" height="36" fill="#dae8fc" stroke="#6c8ebf" stroke-width="1.2"/>
 <text x="652" y="778" font-size="10.8" font-weight="700" fill="#111111" text-anchor="middle">Capas GraphQL (network ×2)</text>
-<rect x="786" y="761" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="797" y="770" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <rect x="506" y="804" width="132" height="58" fill="#ffffff" stroke="#666666" stroke-width="1.0"/>
 <text x="572.0" y="830.6" font-size="9.6" font-weight="700" fill="#111111" text-anchor="middle">Presentación</text>
 <text x="572.0" y="842.5" font-size="8.9" font-weight="400" fill="#111111" text-anchor="middle">(gql / Strawberry)</text>
@@ -234,11 +198,7 @@
 <text x="166" y="1064" font-size="12" font-weight="700" fill="#111111" text-anchor="end">T1</text>
 <rect x="182" y="1042" width="926" height="196" fill="#d5e8d4" fill-opacity="0.45" stroke="#82b366" stroke-width="1.3"/>
 <text x="194" y="1061" font-size="12" font-weight="700" fill="#111111">Datos, Mensajería y Registro</text>
-<rect x="1078" y="1047" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="1089" y="1056" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <rect x="198" y="1070" width="444" height="66" rx="3" fill="#ffffff" stroke="#82b366" stroke-width="1.0"/>
-<rect x="617" y="1073" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="628" y="1082" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <text x="420.0" y="1094.8" font-size="9.6" font-weight="700" fill="#1d4ed8" text-anchor="middle">BD Críticas Hot Spare (WAL Streaming)</text>
 <text x="420.0" y="1106.7" font-size="8.8" font-weight="400" fill="#111111" text-anchor="middle">auth-db-primary → auth-db-replica (PostgreSQL 18)</text>
 <text x="420.0" y="1118.3" font-size="8.8" font-weight="400" fill="#111111" text-anchor="middle">messages-db-primary → messages-db-replica (PostGIS 18-3.6)</text>
@@ -247,14 +207,10 @@
 <text x="873.0" y="1106.7" font-size="8.8" font-weight="400" fill="#111111" text-anchor="middle">network-db (MongoDB), profile-db, rating-db, reputation-db,</text>
 <text x="873.0" y="1118.3" font-size="8.8" font-weight="400" fill="#111111" text-anchor="middle">moderation-db, email-db (PostgreSQL), minio (S3), mailpit (SMTP)</text>
 <rect x="198" y="1146" width="444" height="66" rx="3" fill="#ffffff" stroke="#0e7490" stroke-width="1.0"/>
-<rect x="617" y="1149" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="628" y="1158" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <text x="420.0" y="1171.1" font-size="9.6" font-weight="700" fill="#0e7490" text-anchor="middle">Mensajería en Clúster y Registro de Servicios</text>
 <text x="420.0" y="1182.8" font-size="8.6" font-weight="400" fill="#111111" text-anchor="middle">broker: Clúster RabbitMQ Quorum (rabbitmq-1/2/3 + rabbitmq-lb HAProxy)</text>
 <text x="420.0" y="1194.1" font-size="8.6" font-weight="400" fill="#111111" text-anchor="middle">consul (:8500): Service Registry y healthchecks en gateway_net</text>
 <rect x="654" y="1146" width="438" height="66" rx="3" fill="#ffffff" stroke="#dc2626" stroke-width="1.0"/>
-<rect x="1067" y="1149" width="22" height="12" rx="3" fill="#0f766e"/>
-<text x="1078" y="1158" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle">P4</text>
 <text x="873.0" y="1171.2" font-size="9.6" font-weight="700" fill="#b91c1c" text-anchor="middle">redis — Estado Compartido y Caché (Segmentado por DB)</text>
 <text x="873.0" y="1182.8" font-size="8.5" font-weight="400" fill="#111111" text-anchor="middle">DB 0: WS Pub/Sub y tickets (realtime)  |  DB 1: Rate Limit + Blacklist JWT</text>
 <text x="873.0" y="1194.0" font-size="8.5" font-weight="400" fill="#92400e" text-anchor="middle">DB 2: Cache-Aside geoespacial e idempotencia CloudEvents (messages ×2)</text>

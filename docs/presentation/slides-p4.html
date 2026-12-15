@@ -300,6 +300,8 @@
     .bleed-img img {
       max-width: 100%;
       max-height: calc(100% - 22px);
+      width: auto;
+      height: auto;
       object-fit: contain;
       display: block;
     }
@@ -565,6 +567,14 @@
       cursor: pointer;
     }
 
+    .diagram-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
     /* Footer */
     .foot {
       display: flex;
@@ -598,26 +608,69 @@
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(24, 24, 27, 0.88);
+      background: rgba(24, 24, 27, 0.90);
       z-index: 1000;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 28px;
+      gap: 12px;
+      padding: 20px 28px;
       cursor: zoom-out;
     }
     .lightbox.open { display: flex; }
+    .lightbox-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--ink);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 3px;
+      padding: 6px 10px;
+      cursor: default;
+    }
+    .lightbox-bar button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #E2DFD8;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      padding: 4px 10px;
+      border-radius: 2px;
+      cursor: pointer;
+    }
+    .lightbox-bar button:hover {
+      border-color: rgba(255, 255, 255, 0.3);
+      color: #FFFFFF;
+    }
+    .lightbox-bar button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      font-weight: 500;
+    }
+    .lightbox-bar .lb-hint {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: #848E96;
+      margin-left: 8px;
+      padding-left: 10px;
+      border-left: 1px solid rgba(255, 255, 255, 0.16);
+    }
     .lightbox img {
       max-width: 95vw;
-      max-height: 92vh;
+      max-height: calc(92vh - 54px);
+      width: auto;
+      height: auto;
       background: var(--white);
       padding: 14px;
+      border-radius: 2px;
     }
 
     /* Print to PDF */
     @media print {
       @page { size: 16in 9in; margin: 0; }
       html, body { height: auto; overflow: visible; background: var(--paper); background-image: none; }
-      .lightbox, .img-note, .raw-link { display: none !important; }
+      .lightbox, .img-note, .raw-link, .diagram-links { display: none !important; }
       .deck-wrapper { display: block; height: auto; }
       .stage { display: block; padding: 0; overflow: visible; }
       .slide {
@@ -746,6 +799,11 @@
               <p class="caption" style="margin-top:8px; max-width:34ch;">
                 Notas en coordenadas GPS con grafo social, tiempo real y cero llamadas síncronas entre servicios.
               </p>
+              <div class="diagram-links">
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/C%26C%20View%20P4.svg')">Vista C&amp;C P4</button>
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/Deployment%20View%20P4.svg')">Vista Despliegue P4</button>
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/Layered%20View%20P4.svg')">Vista Capas P4</button>
+              </div>
             </div>
 
             <div>
@@ -817,7 +875,7 @@
 
           <div class="bleed-img" onclick="openLightbox('../diagrams/p4/C%26C%20View%20P4.svg')">
             <img src="../diagrams/p4/C%26C%20View%20P4.svg" alt="Vista C&amp;C P4" />
-            <span class="img-note">Vista C&amp;C P4 — clic para ampliar</span>
+            <span class="img-note">Vista C&amp;C P4 (final) — clic para ampliar</span>
           </div>
         </div>
       </section>
@@ -857,7 +915,7 @@
 
           <div class="bleed-img" onclick="openLightbox('../diagrams/p4/Deployment%20View%20P4.svg')">
             <img src="../diagrams/p4/Deployment%20View%20P4.svg" alt="Vista de Despliegue P4" />
-            <span class="img-note">Vista de Despliegue P4 — clic para ampliar</span>
+            <span class="img-note">Vista de Despliegue P4 (final) — clic para ampliar</span>
           </div>
         </div>
       </section>
@@ -1003,6 +1061,11 @@
               <div class="kicker" style="color:var(--accent);">Después (P4)</div>
               <div class="big-num accent" style="margin-bottom:8px;">&gt; 90% menos tráfico</div>
               <p class="caption"><code>least_conn</code>, <code>LIMIT</code> acotado, <code>gzip</code> y caché DB 2 (14/14 OK).</p>
+              <div class="diagram-links" style="margin-top:10px;">
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/C%26C%20View%20P4.svg')">Ver Vista C&amp;C P4</button>
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/Deployment%20View%20P4.svg')">Ver Despliegue P4</button>
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/Layered%20View%20P4.svg')">Ver Capas P4</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1049,6 +1112,10 @@
               <p class="caption" style="max-width:36ch;">
                 Auto-registro de 7 servicios cada 5 s; <code>LastKnown</code> sostiene el enrutamiento.
               </p>
+              <div class="diagram-links">
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/C%26C%20View%20P4.svg')">Ver Vista C&amp;C P4</button>
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/Deployment%20View%20P4.svg')">Ver Despliegue P4</button>
+              </div>
             </div>
           </div>
         </div>
@@ -1079,8 +1146,12 @@
                 Peticiones fallidas al matar <code>rmq-2</code> y <code>messages-2</code> a la vez.
               </p>
               <p class="caption" style="max-width:34ch;">
-                19/19 Quorum Queues detrás de HAProxy (<code>rabbitmq:5672</code>). Verificado 55/55.
+                19/19 Quorum Queues detrás de HAProxy (<code>rabbitmq:5672/15672</code>). Verificado 55/55.
               </p>
+              <div class="diagram-links">
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/C%26C%20View%20P4.svg')">Ver Vista C&amp;C P4</button>
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/Deployment%20View%20P4.svg')">Ver Despliegue P4</button>
+              </div>
             </div>
 
             <!-- Rel 4: Clean contrast bar chart -->
@@ -1124,9 +1195,15 @@
         </div>
 
         <div class="body" style="justify-content:space-between; padding:18px 0 8px;">
-          <p class="quote-display">
-            «El dominio PostGIS no conoce GeoJSON ni CloudEvents.»
-          </p>
+          <div style="display:flex; justify-content:space-between; align-items:flex-end; gap:24px;">
+            <p class="quote-display">
+              «El dominio PostGIS no conoce GeoJSON ni CloudEvents.»
+            </p>
+            <div class="diagram-links" style="margin-top:0; flex-shrink:0;">
+              <button class="raw-link" onclick="openLightbox('../diagrams/p4/C%26C%20View%20P4.svg')">Ver Vista C&amp;C P4</button>
+              <button class="raw-link" onclick="openLightbox('../diagrams/p4/Layered%20View%20P4.svg')">Ver Capas P4</button>
+            </div>
+          </div>
 
           <!-- Ultra-clean single-accent flow line (GeoPicto Famicom Red) -->
           <svg viewBox="0 0 1160 112" style="width:100%; height:auto; display:block;" aria-label="Flujo Adapter GeoJSON y CloudEvents">
@@ -1337,7 +1414,13 @@
 
   <!-- Zoom Lightbox -->
   <div id="lightbox" class="lightbox" onclick="closeLightbox()">
-    <img id="lightboxImg" src="" alt="Vista ampliada" />
+    <div id="lightboxBar" class="lightbox-bar" onclick="event.stopPropagation()">
+      <button data-src="../diagrams/p4/C%26C%20View%20P4.svg" onclick="openLightbox(this.dataset.src)">C&amp;C P4</button>
+      <button data-src="../diagrams/p4/Deployment%20View%20P4.svg" onclick="openLightbox(this.dataset.src)">Despliegue P4</button>
+      <button data-src="../diagrams/p4/Layered%20View%20P4.svg" onclick="openLightbox(this.dataset.src)">Capas P4</button>
+      <span class="lb-hint">Tecla V: vistas · Esc: cerrar</span>
+    </div>
+    <img id="lightboxImg" src="" alt="Vista ampliada" onclick="event.stopPropagation()" />
   </div>
 
   <script>
@@ -1363,8 +1446,20 @@
       }
     }
 
+    const DIAGRAM_SRCS = [
+      '../diagrams/p4/C%26C%20View%20P4.svg',
+      '../diagrams/p4/Deployment%20View%20P4.svg',
+      '../diagrams/p4/Layered%20View%20P4.svg',
+    ];
+
     function openLightbox(src) {
       document.getElementById('lightboxImg').src = src;
+      const bar = document.getElementById('lightboxBar');
+      const isDiagram = DIAGRAM_SRCS.includes(src);
+      bar.style.display = isDiagram ? 'flex' : 'none';
+      bar.querySelectorAll('button').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.src === src);
+      });
       document.getElementById('lightbox').classList.add('open');
     }
 
@@ -1377,6 +1472,7 @@
       if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
       else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
       else if (e.key.toLowerCase() === 'f') { toggleFullscreen(); }
+      else if (e.key.toLowerCase() === 'v') { openLightbox(DIAGRAM_SRCS[0]); }
     });
 
     const initialHash = parseInt(window.location.hash.replace('#', ''), 10);
