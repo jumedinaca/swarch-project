@@ -1,0 +1,1075 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: performance/scenarios/mixed.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 500 max VUs, 1m0s max duration (incl. graceful stop):
+              * default: 500 looping VUs for 30s (gracefulStop: 30s)
+
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/messages\": read tcp 127.0.0.1:59397->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Get \"https://localhost/api/messages/nearby?lat=4.601814&lng=-74.070194&radius=250\": read tcp 127.0.0.1:59387->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Get \"https://localhost/api/messages/nearby?lat=4.689999&lng=-74.16574&radius=500\": read tcp 127.0.0.1:59388->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": read tcp 127.0.0.1:59396->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/network/graphql\": read tcp 127.0.0.1:59386->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/network/graphql\": read tcp 127.0.0.1:59390->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Get \"https://localhost/api/messages/nearby?lat=4.735779&lng=-74.082354&radius=500\": read tcp 127.0.0.1:59395->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Get \"https://localhost/api/messages/nearby?lat=4.699835&lng=-74.030195&radius=2000\": read tcp 127.0.0.1:59394->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/network/graphql\": read tcp 127.0.0.1:59385->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/messages\": read tcp 127.0.0.1:59389->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Get \"https://localhost/api/messages/nearby?lat=4.637639&lng=-74.079192&radius=250\": read tcp 127.0.0.1:59393->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Get \"https://localhost/api/messages/nearby?lat=4.634239&lng=-74.083151&radius=500\": read tcp 127.0.0.1:59398->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Get \"https://localhost/api/messages/nearby?lat=4.772737&lng=-74.06188&radius=100\": read tcp 127.0.0.1:59402->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Get \"https://localhost/api/messages/nearby?lat=4.734669&lng=-74.079867&radius=500\": read tcp 127.0.0.1:59404->127.0.0.1:443: read: connection reset by peer"
+time="2026-12-14T22:29:35-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/network/graphql\": read tcp 127.0.0.1:59400->127.0.0.1:443: read: connection reset by peer"
+
+running (0m00.9s), 500/500 VUs, 7 complete and 0 interrupted iterations
+default   [   3% ] 500 VUs  00.9s/30s
+
+running (0m01.9s), 500/500 VUs, 424 complete and 0 interrupted iterations
+default   [   6% ] 500 VUs  01.9s/30s
+
+running (0m02.9s), 500/500 VUs, 841 complete and 0 interrupted iterations
+default   [  10% ] 500 VUs  02.9s/30s
+
+running (0m03.9s), 500/500 VUs, 1231 complete and 0 interrupted iterations
+default   [  13% ] 500 VUs  03.9s/30s
+
+running (0m04.9s), 500/500 VUs, 1599 complete and 0 interrupted iterations
+default   [  16% ] 500 VUs  04.9s/30s
+
+running (0m05.9s), 500/500 VUs, 1965 complete and 0 interrupted iterations
+default   [  20% ] 500 VUs  05.9s/30s
+time="2026-12-14T22:29:41-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:41-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:41-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:41-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m06.9s), 500/500 VUs, 2278 complete and 0 interrupted iterations
+default   [  23% ] 500 VUs  06.9s/30s
+time="2026-12-14T22:29:42-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:42-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:42-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:42-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:42-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:42-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:42-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:42-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:42-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:42-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m07.9s), 500/500 VUs, 2622 complete and 0 interrupted iterations
+default   [  26% ] 500 VUs  07.9s/30s
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:43-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m08.9s), 500/500 VUs, 2950 complete and 0 interrupted iterations
+default   [  30% ] 500 VUs  08.9s/30s
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:44-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m09.9s), 500/500 VUs, 3294 complete and 0 interrupted iterations
+default   [  33% ] 500 VUs  09.9s/30s
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:45-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m10.9s), 500/500 VUs, 3648 complete and 0 interrupted iterations
+default   [  36% ] 500 VUs  10.9s/30s
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:46-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m11.9s), 500/500 VUs, 3960 complete and 0 interrupted iterations
+default   [  40% ] 500 VUs  11.9s/30s
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:47-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m12.9s), 500/500 VUs, 4303 complete and 0 interrupted iterations
+default   [  43% ] 500 VUs  12.9s/30s
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:48-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m13.9s), 500/500 VUs, 4636 complete and 0 interrupted iterations
+default   [  46% ] 500 VUs  13.9s/30s
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:49-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m14.9s), 500/500 VUs, 4979 complete and 0 interrupted iterations
+default   [  50% ] 500 VUs  14.9s/30s
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:50-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m15.9s), 500/500 VUs, 5313 complete and 0 interrupted iterations
+default   [  53% ] 500 VUs  15.9s/30s
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:51-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m16.9s), 500/500 VUs, 5637 complete and 0 interrupted iterations
+default   [  56% ] 500 VUs  16.9s/30s
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:52-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m17.9s), 500/500 VUs, 5962 complete and 0 interrupted iterations
+default   [  60% ] 500 VUs  17.9s/30s
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:53-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m18.9s), 500/500 VUs, 6277 complete and 0 interrupted iterations
+default   [  63% ] 500 VUs  18.9s/30s
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:54-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m19.9s), 500/500 VUs, 6606 complete and 0 interrupted iterations
+default   [  66% ] 500 VUs  19.9s/30s
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:55-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m20.9s), 500/500 VUs, 6935 complete and 0 interrupted iterations
+default   [  70% ] 500 VUs  20.9s/30s
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:56-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m21.9s), 500/500 VUs, 7276 complete and 0 interrupted iterations
+default   [  73% ] 500 VUs  21.9s/30s
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:57-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m22.9s), 500/500 VUs, 7620 complete and 0 interrupted iterations
+default   [  76% ] 500 VUs  22.9s/30s
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:58-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m23.9s), 500/500 VUs, 7957 complete and 0 interrupted iterations
+default   [  80% ] 500 VUs  23.9s/30s
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:29:59-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m24.9s), 500/500 VUs, 8258 complete and 0 interrupted iterations
+default   [  83% ] 500 VUs  24.9s/30s
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:00-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m25.9s), 500/500 VUs, 8590 complete and 0 interrupted iterations
+default   [  86% ] 500 VUs  25.9s/30s
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:01-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m26.9s), 500/500 VUs, 8919 complete and 0 interrupted iterations
+default   [  90% ] 500 VUs  26.9s/30s
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:02-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m27.9s), 500/500 VUs, 9246 complete and 0 interrupted iterations
+default   [  93% ] 500 VUs  27.9s/30s
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:03-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m28.9s), 500/500 VUs, 9575 complete and 0 interrupted iterations
+default   [  96% ] 500 VUs  28.9s/30s
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:04-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m29.9s), 500/500 VUs, 9896 complete and 0 interrupted iterations
+default   [ 100% ] 500 VUs  29.9s/30s
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:05-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m30.9s), 208/500 VUs, 10219 complete and 0 interrupted iterations
+default ↓ [ 100% ] 500 VUs  30s
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:06-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m31.9s), 140/500 VUs, 10287 complete and 0 interrupted iterations
+default ↓ [ 100% ] 500 VUs  30s
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:07-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m32.9s), 108/500 VUs, 10319 complete and 0 interrupted iterations
+default ↓ [ 100% ] 500 VUs  30s
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:08-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m33.9s), 071/500 VUs, 10356 complete and 0 interrupted iterations
+default ↓ [ 100% ] 500 VUs  30s
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:09-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:10-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:10-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:10-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:10-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:10-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:10-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m34.9s), 036/500 VUs, 10391 complete and 0 interrupted iterations
+default ↓ [ 100% ] 500 VUs  30s
+time="2026-12-14T22:30:10-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:10-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+time="2026-12-14T22:30:10-05:00" level=warning msg="Request Failed" error="Post \"https://localhost/api/auth/login\": request timeout"
+
+running (0m35.9s), 005/500 VUs, 10422 complete and 0 interrupted iterations
+default ↓ [ 100% ] 500 VUs  30s
+
+
+  █ THRESHOLDS 
+
+    flow_auth_duration
+    ✗ 'p(95)<1500' p(95)=5s
+
+    flow_graphql_duration
+    ✓ 'p(95)<800' p(95)=287.73ms
+
+    flow_nearby_duration
+    ✓ 'p(95)<800' p(95)=147.57ms
+
+    flow_write_duration
+    ✓ 'p(95)<1000' p(95)=164.14ms
+
+    http_req_duration
+    ✗ 'p(95)<1000' p(95)=5s
+
+    real_error_rate
+    ✗ 'rate<0.01' rate=29.56%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 20854  578.828269/s
+    checks_succeeded...: 70.43% 14688 out of 20854
+    checks_failed......: 29.56% 6166 out of 20854
+
+    ✗ write:post: status esperado (201) o 429
+      ↳  99% — ✓ 1027 / ✗ 2
+    ✗ nearby: status esperado (200) o 429
+      ↳  63% — ✓ 3272 / ✗ 1882
+    ✗ write:post: sin 5xx ni timeout
+      ↳  99% — ✓ 1027 / ✗ 2
+    ✗ nearby: sin 5xx ni timeout
+      ↳  63% — ✓ 3272 / ✗ 1882
+    ✗ auth:ok: status esperado (200) o 429
+      ↳  18% — ✓ 172 / ✗ 760
+    ✗ auth:ok: sin 5xx ni timeout
+      ↳  18% — ✓ 172 / ✗ 760
+    ✗ graphql: status esperado (200) o 429
+      ↳  83% — ✓ 1785 / ✗ 356
+    ✗ graphql: sin 5xx ni timeout
+      ↳  83% — ✓ 1785 / ✗ 356
+    ✓ write:rating: status esperado (200) o 429
+    ✓ write:rating: sin 5xx ni timeout
+    ✗ auth:rejected: status esperado (401) o 429
+      ↳  17% — ✓ 17 / ✗ 83
+    ✗ auth:rejected: sin 5xx ni timeout
+      ↳  17% — ✓ 17 / ✗ 83
+
+    CUSTOM
+    auth_login_ok_duration.........: avg=4.69s        min=0s       med=5s      max=5.04s    p(90)=5s       p(95)=5s       p(99)=5s      
+    auth_login_rejected_duration...: avg=4.71s        min=1.29s    med=5s      max=5s       p(90)=5s       p(95)=5s       p(99)=5s      
+    flow_auth_duration.............: avg=4.69s        min=0s       med=5s      max=5.04s    p(90)=5s       p(95)=5s       p(99)=5s      
+    flow_auth_reqs.................: 1032   28.644422/s
+    flow_graphql_duration..........: avg=53.68ms      min=0s       med=18.03ms max=1s       p(90)=90.38ms  p(95)=287.73ms p(99)=666.86ms
+    flow_graphql_reqs..............: 2141   59.426073/s
+    flow_nearby_duration...........: avg=33.64ms      min=0s       med=9.38ms  max=809.8ms  p(90)=82.03ms  p(95)=147.57ms p(99)=408.99ms
+    flow_nearby_reqs...............: 5154   143.055572/s
+    flow_write_duration............: avg=32.66ms      min=0s       med=9.32ms  max=760.28ms p(90)=45.73ms  p(95)=164.14ms p(99)=450.85ms
+    flow_write_reqs................: 2100   58.288068/s
+    graphql_error_rate.............: 0.00%  0 out of 1785
+    http_5xx_or_timeout............: 3083   85.572435/s
+    nearby_payload_bytes...........: avg=27353.131737 min=3        med=40873.5 max=41713    p(90)=41313    p(95)=41363.4  p(99)=41522.71
+    nearby_results_count...........: avg=66.497006    min=0        med=100     max=100      p(90)=100      p(95)=100      p(99)=100     
+    rate_limited_rate..............: 0.00%  0 out of 10427
+    real_error_rate................: 29.56% 3083 out of 10427
+    unexpected_status_rate.........: 0.00%  0 out of 10427
+    write_post_message_duration....: avg=36.55ms      min=0s       med=9.33ms  max=760.28ms p(90)=65.97ms  p(95)=207.07ms p(99)=514.92ms
+    write_put_rating_duration......: avg=28.92ms      min=2.76ms   med=9.31ms  max=759.86ms p(90)=38.85ms  p(95)=104.55ms p(99)=421.25ms
+
+    HTTP
+    http_req_duration..............: avg=499.29ms     min=0s       med=13.78ms max=5.04s    p(90)=786.13ms p(95)=5s       p(99)=5s      
+      { expected_response:true }...: avg=127.51ms     min=1.63ms   med=15.27ms max=4.98s    p(90)=102.09ms p(95)=374.77ms p(99)=3.86s   
+    http_req_failed................: 29.56% 3083 out of 10427
+    http_reqs......................: 10427  289.414135/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.51s        min=803.26ms med=1.05s   max=6.23s    p(90)=2.03s    p(95)=5.95s    p(99)=6.14s   
+    iterations.....................: 10427  289.414135/s
+    vus............................: 5      min=5             max=500
+    vus_max........................: 500    min=500           max=500
+
+    NETWORK
+    data_received..................: 106 MB 3.0 MB/s
+    data_sent......................: 5.8 MB 161 kB/s
+
+
+
+
+running (0m36.0s), 000/500 VUs, 10427 complete and 0 interrupted iterations
+default ✓ [ 100% ] 500 VUs  30s
+time="2026-12-14T22:30:11-05:00" level=error msg="thresholds on metrics 'flow_auth_duration, http_req_duration, real_error_rate' have been crossed"

@@ -1,0 +1,191 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: performance/scenarios/mixed.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 100 max VUs, 1m0s max duration (incl. graceful stop):
+              * default: 100 looping VUs for 30s (gracefulStop: 30s)
+
+
+running (0m01.0s), 100/100 VUs, 2 complete and 0 interrupted iterations
+default   [   3% ] 100 VUs  01.0s/30s
+
+running (0m02.0s), 100/100 VUs, 109 complete and 0 interrupted iterations
+default   [   7% ] 100 VUs  02.0s/30s
+
+running (0m03.0s), 100/100 VUs, 208 complete and 0 interrupted iterations
+default   [  10% ] 100 VUs  03.0s/30s
+
+running (0m04.0s), 100/100 VUs, 313 complete and 0 interrupted iterations
+default   [  13% ] 100 VUs  04.0s/30s
+
+running (0m05.0s), 100/100 VUs, 413 complete and 0 interrupted iterations
+default   [  17% ] 100 VUs  05.0s/30s
+
+running (0m06.0s), 100/100 VUs, 518 complete and 0 interrupted iterations
+default   [  20% ] 100 VUs  06.0s/30s
+
+running (0m07.0s), 100/100 VUs, 619 complete and 0 interrupted iterations
+default   [  23% ] 100 VUs  07.0s/30s
+
+running (0m08.0s), 100/100 VUs, 715 complete and 0 interrupted iterations
+default   [  27% ] 100 VUs  08.0s/30s
+
+running (0m09.0s), 100/100 VUs, 816 complete and 0 interrupted iterations
+default   [  30% ] 100 VUs  09.0s/30s
+
+running (0m10.0s), 100/100 VUs, 917 complete and 0 interrupted iterations
+default   [  33% ] 100 VUs  10.0s/30s
+
+running (0m11.0s), 100/100 VUs, 1013 complete and 0 interrupted iterations
+default   [  37% ] 100 VUs  11.0s/30s
+
+running (0m12.0s), 100/100 VUs, 1110 complete and 0 interrupted iterations
+default   [  40% ] 100 VUs  12.0s/30s
+
+running (0m13.0s), 100/100 VUs, 1211 complete and 0 interrupted iterations
+default   [  43% ] 100 VUs  13.0s/30s
+
+running (0m14.0s), 100/100 VUs, 1310 complete and 0 interrupted iterations
+default   [  47% ] 100 VUs  14.0s/30s
+
+running (0m15.0s), 100/100 VUs, 1409 complete and 0 interrupted iterations
+default   [  50% ] 100 VUs  15.0s/30s
+
+running (0m16.0s), 100/100 VUs, 1506 complete and 0 interrupted iterations
+default   [  53% ] 100 VUs  16.0s/30s
+
+running (0m17.0s), 100/100 VUs, 1607 complete and 0 interrupted iterations
+default   [  57% ] 100 VUs  17.0s/30s
+
+running (0m18.0s), 100/100 VUs, 1707 complete and 0 interrupted iterations
+default   [  60% ] 100 VUs  18.0s/30s
+
+running (0m19.0s), 100/100 VUs, 1806 complete and 0 interrupted iterations
+default   [  63% ] 100 VUs  19.0s/30s
+
+running (0m20.0s), 100/100 VUs, 1903 complete and 0 interrupted iterations
+default   [  67% ] 100 VUs  20.0s/30s
+
+running (0m21.0s), 100/100 VUs, 2009 complete and 0 interrupted iterations
+default   [  70% ] 100 VUs  21.0s/30s
+
+running (0m22.0s), 100/100 VUs, 2109 complete and 0 interrupted iterations
+default   [  73% ] 100 VUs  22.0s/30s
+
+running (0m23.0s), 100/100 VUs, 2198 complete and 0 interrupted iterations
+default   [  77% ] 100 VUs  23.0s/30s
+
+running (0m24.0s), 100/100 VUs, 2302 complete and 0 interrupted iterations
+default   [  80% ] 100 VUs  24.0s/30s
+
+running (0m25.0s), 100/100 VUs, 2399 complete and 0 interrupted iterations
+default   [  83% ] 100 VUs  25.0s/30s
+
+running (0m26.0s), 100/100 VUs, 2500 complete and 0 interrupted iterations
+default   [  87% ] 100 VUs  26.0s/30s
+
+running (0m27.0s), 100/100 VUs, 2594 complete and 0 interrupted iterations
+default   [  90% ] 100 VUs  27.0s/30s
+
+running (0m28.0s), 100/100 VUs, 2688 complete and 0 interrupted iterations
+default   [  93% ] 100 VUs  28.0s/30s
+
+running (0m29.0s), 100/100 VUs, 2793 complete and 0 interrupted iterations
+default   [  97% ] 100 VUs  29.0s/30s
+
+running (0m30.0s), 100/100 VUs, 2890 complete and 0 interrupted iterations
+default   [ 100% ] 100 VUs  30.0s/30s
+
+running (0m31.0s), 007/100 VUs, 2988 complete and 0 interrupted iterations
+default ↓ [ 100% ] 100 VUs  30s
+
+
+  █ THRESHOLDS 
+
+    flow_auth_duration
+    ✓ 'p(95)<1500' p(95)=240.92ms
+
+    flow_graphql_duration
+    ✓ 'p(95)<800' p(95)=110.78ms
+
+    flow_nearby_duration
+    ✓ 'p(95)<800' p(95)=82.36ms
+
+    flow_write_duration
+    ✓ 'p(95)<1000' p(95)=49.67ms
+
+    http_req_duration
+    ✓ 'p(95)<1000' p(95)=93.49ms
+
+    real_error_rate
+    ✓ 'rate<0.01' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 5990    192.085765/s
+    checks_succeeded...: 100.00% 5990 out of 5990
+    checks_failed......: 0.00%   0 out of 5990
+
+    ✓ nearby: status esperado (200) o 429
+    ✓ nearby: sin 5xx ni timeout
+    ✓ write:rating: status esperado (200) o 429
+    ✓ write:rating: sin 5xx ni timeout
+    ✓ write:post: status esperado (201) o 429
+    ✓ write:post: sin 5xx ni timeout
+    ✓ graphql: status esperado (200) o 429
+    ✓ graphql: sin 5xx ni timeout
+    ✓ auth:rejected: status esperado (401) o 429
+    ✓ auth:rejected: sin 5xx ni timeout
+    ✓ auth:ok: status esperado (200) o 429
+    ✓ auth:ok: sin 5xx ni timeout
+
+    CUSTOM
+    auth_login_ok_duration.........: avg=72.14ms      min=29.18ms  med=46.14ms max=548.88ms p(90)=107.45ms p(95)=243.21ms p(99)=476.65ms
+    auth_login_rejected_duration...: avg=65.46ms      min=30.9ms   med=48.33ms max=378.66ms p(90)=74.03ms  p(95)=84.88ms  p(99)=319.9ms 
+    flow_auth_duration.............: avg=71.64ms      min=29.18ms  med=46.27ms max=548.88ms p(90)=106.2ms  p(95)=240.92ms p(99)=469.68ms
+    flow_auth_reqs.................: 282    9.043103/s
+    flow_graphql_duration..........: avg=19.94ms      min=3.79ms   med=6.92ms  max=331.77ms p(90)=17.99ms  p(95)=110.78ms p(99)=280.3ms 
+    flow_graphql_reqs..............: 597    19.144441/s
+    flow_nearby_duration...........: avg=16ms         min=980µs    med=4.6ms   max=447.85ms p(90)=19.61ms  p(95)=82.36ms  p(99)=242.98ms
+    flow_nearby_reqs...............: 1481   47.492324/s
+    flow_write_duration............: avg=11.65ms      min=1.67ms   med=3.16ms  max=258.98ms p(90)=9.55ms   p(95)=49.67ms  p(99)=228.05ms
+    flow_write_reqs................: 635    20.363015/s
+    graphql_error_rate.............: 0.00%  0 out of 597
+    nearby_payload_bytes...........: avg=29525.287879 min=3        med=40945.5 max=41616    p(90)=41335.9  p(95)=41471.75 p(99)=41575.38
+    nearby_results_count...........: avg=71.810606    min=0        med=100     max=100      p(90)=100      p(95)=100      p(99)=100     
+    rate_limited_rate..............: 0.00%  0 out of 2995
+    real_error_rate................: 0.00%  0 out of 2995
+    unexpected_status_rate.........: 0.00%  0 out of 2995
+    write_post_message_duration....: avg=10.7ms       min=1.67ms   med=2.92ms  max=254.96ms p(90)=7.27ms   p(95)=22.57ms  p(99)=222.02ms
+    write_put_rating_duration......: avg=12.52ms      min=2ms      med=3.59ms  max=258.98ms p(90)=9.87ms   p(95)=75.91ms  p(99)=227.99ms
+
+    HTTP
+    http_req_duration..............: avg=21.1ms       min=980µs    med=5.44ms  max=548.88ms p(90)=46.13ms  p(95)=93.49ms  p(99)=270.16ms
+      { expected_response:true }...: avg=21.1ms       min=980µs    med=5.44ms  max=548.88ms p(90)=46.13ms  p(95)=93.49ms  p(99)=270.16ms
+    http_req_failed................: 0.00%  0 out of 2995
+    http_reqs......................: 2995   96.042883/s
+
+    EXECUTION
+    iteration_duration.............: avg=1.02s        min=802.79ms med=1.01s   max=1.75s    p(90)=1.18s    p(95)=1.2s     p(99)=1.38s   
+    iterations.....................: 2995   96.042883/s
+    vus............................: 7      min=7         max=100
+    vus_max........................: 100    min=100       max=100
+
+    NETWORK
+    data_received..................: 45 MB  1.4 MB/s
+    data_sent......................: 1.3 MB 41 kB/s
+
+
+
+
+running (0m31.2s), 000/100 VUs, 2995 complete and 0 interrupted iterations
+default ✓ [ 100% ] 100 VUs  30s

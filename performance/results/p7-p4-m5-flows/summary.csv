@@ -1,0 +1,6 @@
+flow,mode,load,vus_max,duration_s,requests,rps,avg_ms,p50_ms,p90_ms,p95_ms,p99_ms,max_ms,http_failed_pct,real_error_pct,rate_limited_pct,unexpected_status_pct,checks_pass_pct,token_refreshes,nearby_results_avg,nearby_results_p95,nearby_payload_kb_avg,post_message_p95_ms,put_rating_p95_ms,publish_latency_p50_ms,publish_latency_p95_ms,login_ok_p95_ms,login_rejected_p95_ms,graphql_error_pct,nearby_p95_ms,write_p95_ms,auth_p95_ms,graphql_p95_ms
+nearby,single,50 VUs,50,,1509,48.51,8.02,3.71,17.6,26.27,68.06,108.14,0,0,0,0,100,0,67,100,27,,,,,,,,,,,
+write,single,50 VUs,50,,1510,42.46,6.12,2.56,4.07,6.28,111.52,172.47,0,0,0,0,100,0,,,,6.29,6.2,253,258.25,,,,,,,
+auth,single,50 VUs,50,,1341,43.03,133.09,88.77,232.72,316.37,1140.36,1213.42,0,0,0,0,100,0,,,,,,,,320.82,299.95,,,,,
+graphql,single,50 VUs,50,,1512,42.64,10.38,5.8,9.18,12.14,146.2,163.03,0,0,0,0,100,0,,,,,,,,,,0,,,,
+mixed,single,50 VUs,50,,1708,47.48,27.66,5.81,97.15,150.61,222.41,351.48,0,0,0,0,100,0,72.6,100,29.3,4.87,10.75,,,94.47,50.27,0,31.16,6.41,93.36,17.75
