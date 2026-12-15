@@ -784,7 +784,7 @@
         <div class="head">
           <div>
             <div class="kicker"><span class="accent-num">01</span>Introducción</div>
-            <h2>Arquitectura políglota, desacoplada por eventos</h2>
+            <h2>Arquitectura de microservicios</h2>
           </div>
           <span class="time-note">1 min</span>
         </div>
@@ -1049,22 +1049,23 @@
             <text x="924" y="116" font-family="DM Sans, sans-serif" font-size="13.5" fill="#525B62">PostGIS (solo MISS / escritura)</text>
           </svg>
 
-          <!-- Clean Before / After Comparison -->
+          <!-- Clean Before / After Comparison (same Apple M5 host) -->
           <div class="split-rule" style="padding-top:20px; border-top:1px solid var(--rule);">
             <div>
-              <div class="kicker">Antes (P3)</div>
-              <div class="big-num" style="color:var(--muted); margin-bottom:8px;">9,4 GB</div>
-              <p class="caption">en 3 min sin <code>LIMIT</code>, sin caché y en nodos únicos.</p>
+              <div class="kicker">Antes (P3 en M5)</div>
+              <div class="big-num" style="color:var(--muted); margin-bottom:8px;">9,4 GB · 647% CPU</div>
+              <p class="caption">Tráfico TX en borde y pico en <code>messages-db</code>; <code>p95</code> de 1,09 s a 250 VUs.</p>
             </div>
             <div class="v-rule" style="min-height:110px;"></div>
             <div>
-              <div class="kicker" style="color:var(--accent);">Después (P4)</div>
-              <div class="big-num accent" style="margin-bottom:8px;">&gt; 90% menos tráfico</div>
-              <p class="caption"><code>least_conn</code>, <code>LIMIT</code> acotado, <code>gzip</code> y caché DB 2 (14/14 OK).</p>
+              <div class="kicker" style="color:var(--accent);">Después (P4 en mismo M5)</div>
+              <div class="big-num accent" style="margin-bottom:8px;">−96% TX · −79% CPU</div>
+              <p class="caption"><code>377 MB</code> en borde, <code>messages-db</code> al 136,5% y <code>p95</code> a 250 VUs baja a <code>308 ms</code> (−72%).</p>
               <div class="diagram-links" style="margin-top:10px;">
-                <button class="raw-link" onclick="openLightbox('../diagrams/p4/C%26C%20View%20P4.svg')">Ver Vista C&amp;C P4</button>
-                <button class="raw-link" onclick="openLightbox('../diagrams/p4/Deployment%20View%20P4.svg')">Ver Despliegue P4</button>
-                <button class="raw-link" onclick="openLightbox('../diagrams/p4/Layered%20View%20P4.svg')">Ver Capas P4</button>
+                <button class="raw-link" onclick="openLightbox('../../performance/results/p4-m5/charts/06_p3_vs_p4_performance_comparison.png')">Comparativa P3 vs P4</button>
+                <button class="raw-link" onclick="openLightbox('../../performance/results/p4-m5/charts/05_resources_cpu_ram_top.png')">Telemetría P4</button>
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/C%26C%20View%20P4.svg')">Vista C&amp;C P4</button>
+                <button class="raw-link" onclick="openLightbox('../diagrams/p4/Deployment%20View%20P4.svg')">Despliegue P4</button>
               </div>
             </div>
           </div>
@@ -1389,8 +1390,8 @@
               <div class="caption" style="margin-top:6px;">Seguridad S1–S5</div>
             </div>
             <div>
-              <div class="big-num">&gt; 90%</div>
-              <div class="caption" style="margin-top:6px;">Menos tráfico JSON</div>
+              <div class="big-num">−96%</div>
+              <div class="caption" style="margin-top:6px;">Tráfico TX en borde</div>
             </div>
             <div>
               <div class="big-num">0 / 939</div>
