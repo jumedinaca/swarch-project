@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GeoPicto — Presentación Final (Equipo 2F)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,700;1,9..40,400&family=IBM+Plex+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* GeoPicto App Design System (nintendoTheme + profile-web) — 3-color editorial discipline */
+      --bg: #F4F3EE;          /* 1. Famicom warm off-white */
+      --paper: #FAF9F6;       /* PictoChat notebook paper */
+      --white: #FFFFFF;       /* Diagram canvas */
+      --surface-alt: #ECEAE3; /* Code / subtle neutral fill */
+      --grid: #E7E4DC;        /* PictoChat 32px gridline */
+
+      --ink: #24272A;         /* 2. Retro D-Pad charcoal */
+      --text: #1C1F22;        /* Primary editorial text */
+      --ink-2: #525B62;       /* Secondary editorial text */
+      --muted: #848E96;       /* Metadata / captions */
+      --rule: #E2DFD8;        /* Hairline rule */
+      --rule-mid: #CBC7BD;    /* Medium rule & neutral chart gray */
+      --bar-gray: #CBC7BD;
+
+      --accent: #B52B32;      /* 3. Single accent: Famicom Red (GeoPicto signature) */
+      --accent-tint: #FDF1F1; /* Soft Famicom Red tint */
+      --accent-border: #F2C6C8;
+
+      --serif: "Newsreader", Georgia, "Times New Roman", serif;
+      --sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+      --mono: "IBM Plex Mono", "SFMono-Regular", ui-monospace, Menlo, monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    ::selection {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(var(--grid) 1px, transparent 1px),
+        linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: -1px -1px;
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      overflow: hidden;
+    }
+
+    .deck-wrapper {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 28px;
+      overflow: hidden;
+    }
+
+    /* Slide Sheet: GeoPicto PictoChat paper + crisp 1.5px D-Pad border, no soft shadows */
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1360px;
+      height: 100%;
+      max-height: 765px;
+      aspect-ratio: 16 / 9;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(rgba(231, 228, 220, 0.52) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(231, 228, 220, 0.52) 1px, transparent 1px);
+      background-size: 32px 32px;
+      background-position: -1px -1px;
+      border: 1.5px solid var(--ink);
+      border-radius: 3px;
+      padding: 46px 58px 30px;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    /* Bleed modifier for full-bleed diagram slides */
+    .slide.bleed-right {
+      padding-right: 0;
+      padding-top: 0;
+      padding-bottom: 0;
+    }
+
+    /* Typography */
+    .kicker {
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      letter-spacing: 0.03em;
+      margin-bottom: 10px;
+    }
+
+    .kicker .accent-num {
+      color: var(--accent);
+      font-weight: 700;
+      margin-right: 8px;
+    }
+
+    h1 {
+      font-family: var(--serif);
+      font-size: 72px;
+      font-weight: 500;
+      line-height: 0.98;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    h2 {
+      font-family: var(--serif);
+      font-size: 42px;
+      font-weight: 500;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: var(--text);
+    }
+
+    h3 {
+      font-family: var(--sans);
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .lead {
+      font-size: 18px;
+      line-height: 1.48;
+      color: var(--ink-2);
+      max-width: 44ch;
+    }
+
+    .quote-display {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 38px;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+      max-width: 24ch;
+    }
+
+    .giant {
+      font-family: var(--serif);
+      font-size: 104px;
+      font-weight: 500;
+      line-height: 0.9;
+      letter-spacing: -0.04em;
+      color: var(--accent);
+    }
+
+    .giant-md {
+      font-family: var(--serif);
+      font-size: 76px;
+      font-weight: 500;
+      line-height: 0.94;
+      letter-spacing: -0.035em;
+      color: var(--accent);
+    }
+
+    .giant-ink {
+      color: var(--ink);
+    }
+
+    .big-num {
+      font-family: var(--serif);
+      font-size: 44px;
+      font-weight: 500;
+      line-height: 1;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .big-num.accent { color: var(--accent); }
+
+    .caption {
+      font-size: 14px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .accent-text { color: var(--accent); }
+
+    code {
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid var(--rule);
+      border-radius: 3px;
+      padding: 1px 5px;
+    }
+
+    /* Slide header: NO decorative line underneath */
+    .head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 24px;
+      flex-shrink: 0;
+    }
+
+    .time-note {
+      font-size: 13px;
+      color: var(--muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Body containers */
+    .body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    /* Asymmetric grids */
+    .grid-cover {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 72px;
+      align-items: center;
+    }
+
+    .grid-asym {
+      display: grid;
+      grid-template-columns: 0.85fr 1.15fr;
+      gap: 64px;
+      align-items: start;
+    }
+
+    .grid-asym-wide {
+      display: grid;
+      grid-template-columns: 0.72fr 1.28fr;
+      gap: 56px;
+      align-items: center;
+    }
+
+    .grid-bleed {
+      display: grid;
+      grid-template-columns: 0.36fr 0.64fr;
+      height: 100%;
+      width: 100%;
+    }
+
+    .grid-bleed-tall {
+      display: grid;
+      grid-template-columns: 0.50fr 0.50fr;
+      height: 100%;
+      width: 100%;
+    }
+
+    .bleed-left {
+      padding: 46px 36px 30px 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+    }
+
+    .bleed-img {
+      background: var(--white);
+      border-left: 1.5px solid var(--ink);
+      height: 100%;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 20px 14px;
+      cursor: zoom-in;
+      overflow: hidden;
+    }
+
+    .bleed-img img {
+      max-width: 100%;
+      max-height: calc(100% - 22px);
+      object-fit: contain;
+      display: block;
+    }
+
+    .img-note {
+      align-self: flex-end;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Cover specifics */
+    .logo-mark {
+      width: 56px;
+      height: 56px;
+      object-fit: contain;
+      display: block;
+      margin-bottom: 24px;
+    }
+
+    .agenda-list {
+      list-style: none;
+      border-top: 1px solid var(--ink);
+    }
+
+    .agenda-list li {
+      display: grid;
+      grid-template-columns: 28px 1fr auto;
+      gap: 10px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--rule);
+      font-size: 14px;
+      align-items: baseline;
+    }
+
+    .agenda-list .idx {
+      font-family: var(--serif);
+      font-style: italic;
+      color: var(--accent);
+      font-size: 15px;
+    }
+
+    .agenda-list .dur {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .team-line {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 640px;
+      margin-top: 28px;
+    }
+
+    /* Clean editorial list */
+    .ed-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .ed-list li {
+      display: grid;
+      grid-template-columns: 36px 1fr;
+      gap: 12px;
+      align-items: baseline;
+      font-size: 15px;
+      line-height: 1.42;
+      color: var(--ink-2);
+    }
+
+    .ed-code {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .ed-list strong { color: var(--ink); font-weight: 700; }
+
+    /* Monochrome stack strip (Slide 2) */
+    .stack-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px 20px;
+      align-items: center;
+      padding-top: 20px;
+      border-top: 1px solid var(--rule);
+    }
+
+    .stack-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-2);
+    }
+
+    .stack-item svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    /* Evolution steps (Slide 2) */
+    .evo-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .evo-list li {
+      display: grid;
+      grid-template-columns: 44px 1fr;
+      gap: 14px;
+      align-items: baseline;
+    }
+
+    .evo-tag {
+      font-family: var(--serif);
+      font-size: 20px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .evo-list li.now .evo-tag { color: var(--accent); }
+    .evo-list li.now .evo-desc { color: var(--ink); font-weight: 500; }
+
+    .evo-desc {
+      font-size: 15.5px;
+      line-height: 1.4;
+      color: var(--ink-2);
+    }
+
+    /* Minimal editorial tables */
+    .ed-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14.5px;
+    }
+
+    .ed-table th {
+      text-align: left;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 0 12px 10px 0;
+      border-bottom: 1.5px solid var(--ink);
+    }
+
+    .ed-table td {
+      padding: 11px 12px 11px 0;
+      border-bottom: 1px solid var(--rule);
+      color: var(--ink-2);
+      vertical-align: top;
+      line-height: 1.4;
+    }
+
+    .ed-table tr:last-child td { border-bottom: none; }
+
+    .ed-table td:first-child {
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      width: 118px;
+    }
+
+    .ed-table td.num {
+      text-align: right;
+      font-family: var(--serif);
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--accent);
+      white-space: nowrap;
+      padding-right: 0;
+    }
+
+    /* Comparison two-column (Slide 6 & 7) */
+    .split-rule {
+      display: grid;
+      grid-template-columns: 1fr 1px 1fr;
+      gap: 44px;
+      align-items: start;
+    }
+
+    .v-rule {
+      background: var(--rule);
+      height: 100%;
+      min-height: 220px;
+    }
+
+    /* Command bar (GeoPicto retro D-Pad ink strip) */
+    .cmd-strip {
+      background: var(--ink);
+      color: #FAF9F6;
+      border-radius: 3px;
+      padding: 14px 18px;
+      font-family: var(--mono);
+      font-size: 13px;
+      line-height: 1.45;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .cmd-strip .prompt {
+      color: #F2C6C8;
+      user-select: none;
+    }
+
+    /* Demo phases (Slide 11) */
+    .phase-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .phase-list li {
+      display: grid;
+      grid-template-columns: 42px 1fr;
+      gap: 12px;
+      align-items: baseline;
+    }
+
+    .phase-num {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 26px;
+      color: var(--accent);
+      line-height: 1;
+    }
+
+    .phase-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    .phase-desc {
+      font-size: 13.5px;
+      color: var(--ink-2);
+      line-height: 1.38;
+    }
+
+    /* Subtle text link button */
+    .raw-link {
+      background: none;
+      border: none;
+      padding: 0;
+      font-family: var(--sans);
+      font-size: 12.5px;
+      font-weight: 500;
+      color: var(--accent);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      cursor: pointer;
+    }
+
+    /* Footer */
+    .foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.03em;
+      color: var(--muted);
+      padding-top: 12px;
+      border-top: 1px solid var(--rule-mid);
+      flex-shrink: 0;
+    }
+
+    .foot-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .foot-brand img {
+      width: 16px;
+      height: 16px;
+      object-fit: contain;
+    }
+
+    /* Zoom Lightbox */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 24, 27, 0.88);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 28px;
+      cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img {
+      max-width: 95vw;
+      max-height: 92vh;
+      background: var(--white);
+      padding: 14px;
+    }
+
+    /* Print to PDF */
+    @media print {
+      @page { size: 16in 9in; margin: 0; }
+      html, body { height: auto; overflow: visible; background: var(--paper); background-image: none; }
+      .lightbox, .img-note, .raw-link { display: none !important; }
+      .deck-wrapper { display: block; height: auto; }
+      .stage { display: block; padding: 0; overflow: visible; }
+      .slide {
+        display: flex !important;
+        width: 16in;
+        height: 9in;
+        max-width: none;
+        max-height: none;
+        border: none;
+        border-radius: 0;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Monochrome editorial technology marks (no circles, no neon) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
+    <defs>
+      <symbol id="m-nginx" viewBox="0 0 24 24">
+        <polygon points="12,2.5 20.5,7.2 20.5,16.8 12,21.5 3.5,16.8 3.5,7.2" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M8.5 16V8l7 8V8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="m-spring" viewBox="0 0 24 24">
+        <path d="M6.5 17.5c4.5 2 11.5.5 12-7.5.2-2.5-.5-4.5-1.2-5.8-1.5 2.4-4.5 3.1-7.4 3.8-4 1-5.6 3.7-4.7 6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M7.5 16.5c3-2.5 6.2-4.2 9.2-5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+      </symbol>
+      <symbol id="m-go" viewBox="0 0 24 24">
+        <text x="12" y="16" text-anchor="middle" fill="currentColor" font-family="DM Sans, sans-serif" font-weight="700" font-size="13">Go</text>
+      </symbol>
+      <symbol id="m-python" viewBox="0 0 24 24">
+        <path d="M12 3.5c-3.2 0-3 1.4-3 1.4V7h3.2v.8H7.4S5 7.5 5 10.8c0 3.2 2 3.1 2 3.1h1.3v-1.8s-.1-2 2-2h3.3s1.9.1 1.9-1.8V5.4s.3-1.9-3.5-1.9z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <path d="M12 20.5c3.2 0 3-1.4 3-1.4V17h-3.2v-.8h4.8s2.4.3 2.4-3c0-3.2-2-3.1-2-3.1h-1.3v1.8s.1 2-2 2h-3.3s-1.9-.1-1.9 1.8v2.9s-.3 1.9 3.5 1.9z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="m-elixir" viewBox="0 0 24 24">
+        <path d="M12 3C9.6 7.5 6.5 11 6.5 15a5.5 5.5 0 0 0 11 0c0-4-3.1-7.5-5.5-12z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      </symbol>
+      <symbol id="m-postgres" viewBox="0 0 24 24">
+        <ellipse cx="12" cy="6.5" rx="7" ry="2.8" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M5 6.5v11c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-11" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M5 12c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8" fill="none" stroke="currentColor" stroke-width="1.5"/>
+      </symbol>
+      <symbol id="m-redis" viewBox="0 0 24 24">
+        <polygon points="12,3.5 20.5,7.8 12,12 3.5,7.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <polyline points="3.5,12.2 12,16.5 20.5,12.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+        <polyline points="3.5,16.2 12,20.5 20.5,16.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="m-rabbitmq" viewBox="0 0 24 24">
+        <rect x="4" y="4" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.7"/>
+        <path d="M8.5 7.5V16h7v-4.5h-3.5V7.5h-1.4v4H9.9v-4z" fill="currentColor"/>
+      </symbol>
+      <symbol id="m-consul" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-dasharray="38 14"/>
+        <circle cx="12" cy="12" r="2.8" fill="currentColor"/>
+      </symbol>
+      <symbol id="m-graphql" viewBox="0 0 24 24">
+        <polygon points="12,3.5 19.5,7.8 19.5,16.2 12,20.5 4.5,16.2 4.5,7.8" fill="none" stroke="currentColor" stroke-width="1.6"/>
+        <polygon points="12,5 18.5,16 5.5,16" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      </symbol>
+      <symbol id="m-expo" viewBox="0 0 24 24">
+        <path d="M5.5 18.5L11.4 6c.25-.55.95-.55 1.2 0l5.9 12.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+      <symbol id="m-nextjs" viewBox="0 0 24 24">
+        <path d="M6.5 18V6l11 12V6" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </symbol>
+    </defs>
+  </svg>
+
+  <div class="deck-wrapper">
+    <div class="stage">
+
+      <!-- SLIDE 1: PORTADA — Editorial asymmetric cover -->
+      <section class="slide active" data-notes="0:00–0:20 | Preséntate rápido: 'Buenos días, somos el Equipo 2F de la Universidad Nacional y hoy presentamos GeoPicto, nuestra red social contextual geoespacial distribuida.' No leas los 8 nombres uno por uno; pasa de una vez a la Slide 2 para respetar el minuto de introducción.">
+        <div class="grid-cover">
+          <div>
+            <img class="logo-mark" src="../logo.png" alt="Logo GeoPicto" />
+            <div class="kicker">Arquitectura de Software 2026-II / Universidad Nacional de Colombia</div>
+            <h1 style="margin-bottom:18px;">GeoPicto</h1>
+            <p class="lead">
+              Red social geoespacial distribuida, diseñada y verificada sobre 35 contenedores.
+            </p>
+            <p class="team-line">
+              <strong style="color:var(--ink);">Equipo 2F</strong> — Sergio Andrés Hernández, Juan Esteban Medina, Juan Pablo Barreto, Juan Esteban Santacruz, Andrés Felipe Ramírez, Cristian Felipe Ramírez, Diego Fernando Mellizo y Julián Santiago Becerra.
+            </p>
+          </div>
+
+          <div>
+            <div class="kicker" style="margin-bottom:12px;">Agenda / 13 minutos</div>
+            <ol class="agenda-list">
+              <li><span class="idx">01</span><span>Introducción</span><span class="dur">1 min</span></li>
+              <li><span class="idx">02</span><span>Seguridad</span><span class="dur">2 min</span></li>
+              <li><span class="idx">03</span><span>Rendimiento y Escalabilidad</span><span class="dur">2 min</span></li>
+              <li><span class="idx">04</span><span>Confiabilidad</span><span class="dur">2 min</span></li>
+              <li><span class="idx">05</span><span>Interoperabilidad</span><span class="dur">1 min</span></li>
+              <li><span class="idx">06</span><span>Demostración en vivo</span><span class="dur">5 min</span></li>
+            </ol>
+          </div>
+        </div>
+
+          <div class="foot">
+          <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // P4</span>
+          <span>01 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: INTRODUCCIÓN — Giant number + asymmetric evolution + monochrome stack -->
+      <section class="slide" data-notes="0:20–1:00 (40 s) | Explica en 3 ideas: (1) GeoPicto permite publicar, descubrir y calificar notas ancladas a coordenadas GPS reales con perfiles, amigos, reputación y tiempo real. (2) Es una arquitectura políglota de microservicios: 2 frontends (Expo + Next.js SSR), Nginx, API Gateway en Spring WebFlux, 9 microservicios en Go, Python y Elixir, coreografiados con RabbitMQ. (3) Evolucionó de P2 (funcional) → P3 (5 escenarios de seguridad + línea base k6) → P4 (35 contenedores, 12 redes, escalabilidad, alta disponibilidad e interoperabilidad con 100% de completitud funcional).">
+        <div class="head">
+          <div>
+            <div class="kicker"><span class="accent-num">01</span>Introducción</div>
+            <h2>Arquitectura políglota, desacoplada por eventos</h2>
+          </div>
+          <span class="time-note">1 min</span>
+        </div>
+
+        <div class="body" style="justify-content:space-between; padding:12px 0 8px;">
+          <div class="grid-asym" style="margin:auto 0;">
+            <div>
+              <div class="giant">35</div>
+              <p style="font-size:17px; color:var(--ink); font-weight:500; margin-top:12px;">
+                contenedores, 9 microservicios, 12 redes.
+              </p>
+              <p class="caption" style="margin-top:8px; max-width:34ch;">
+                Notas en coordenadas GPS con grafo social, tiempo real y cero llamadas síncronas entre servicios.
+              </p>
+            </div>
+
+            <div>
+              <ol class="evo-list">
+                <li>
+                  <span class="evo-tag">P2</span>
+                  <span class="evo-desc">Completitud funcional en HTTP plano y nodos únicos.</span>
+                </li>
+                <li>
+                  <span class="evo-tag">P3</span>
+                  <span class="evo-desc">Cinco controles de seguridad y línea base en k6.</span>
+                </li>
+                <li class="now">
+                  <span class="evo-tag">P4</span>
+                  <span class="evo-desc">Rendimiento, alta disponibilidad e interoperabilidad con 100% E2E.</span>
+                </li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="stack-strip" aria-label="Tecnologías">
+            <span class="stack-item"><svg><use href="#m-expo"/></svg>Expo</span>
+            <span class="stack-item"><svg><use href="#m-nextjs"/></svg>Next.js</span>
+            <span class="stack-item"><svg><use href="#m-nginx"/></svg>Nginx</span>
+            <span class="stack-item"><svg><use href="#m-spring"/></svg>Spring WebFlux</span>
+            <span class="stack-item"><svg><use href="#m-go"/></svg>Go</span>
+            <span class="stack-item"><svg><use href="#m-python"/></svg>Python</span>
+            <span class="stack-item"><svg><use href="#m-elixir"/></svg>Elixir</span>
+            <span class="stack-item"><svg><use href="#m-postgres"/></svg>PostGIS</span>
+            <span class="stack-item"><svg><use href="#m-redis"/></svg>Redis</span>
+            <span class="stack-item"><svg><use href="#m-rabbitmq"/></svg>RabbitMQ</span>
+            <span class="stack-item"><svg><use href="#m-consul"/></svg>Consul</span>
+            <span class="stack-item"><svg><use href="#m-graphql"/></svg>GraphQL</span>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // INTRODUCCIÓN</span>
+          <span>02 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: SEGURIDAD C&C — Full-bleed diagram right + tight editorial left -->
+      <section class="slide bleed-right" data-notes="1:00–2:00 (1 min) | Enfócate en la Vista C&C para Seguridad: señala en el diagrama (clic para ampliar si quieres) los 4 controles del plano de entrada y aplicación. (S1) Todo tráfico externo entra cifrado por HTTPS/WSS TLS 1.2/1.3 en reverse-proxy con HSTS y cookies HttpOnly;Secure. (S2) reverse-proxy oculta banners, limita payload a 6 MB (413) y sanea cabeceras internas. (S4 y S5) api-gateway×2 valida JWT HS256 y consulta Redis DB 1 para Rate Limiting (Token Bucket atómico en Lua) y Token Revocation Blacklist (sid escrito por auth en logout). Clave de P4: las dos réplicas del gateway son stateless en seguridad, así las cuotas y revocaciones son globales y los filtros corren ANTES del Circuit Breaker.">
+        <div class="grid-bleed">
+          <div class="bleed-left">
+            <div>
+              <div class="kicker"><span class="accent-num">02</span>Seguridad / Vista C&amp;C</div>
+              <h2 style="font-size:36px; margin-bottom:28px;">Defensa en borde y gateway</h2>
+
+              <ul class="ed-list">
+                <li><span class="ed-code">S1</span><span><strong>TLS 1.2/1.3</strong>, HSTS y <code>wss://</code>.</span></li>
+                <li><span class="ed-code">S2</span><span><strong>Reverse Proxy</strong> sin banners; tope 6 MB.</span></li>
+                <li><span class="ed-code">S4</span><span><strong>Rate Limit</strong> global en Redis DB 1.</span></li>
+                <li><span class="ed-code">S5</span><span><strong>Revocación</strong> inmediata tras logout.</span></li>
+              </ul>
+            </div>
+
+            <div>
+              <p style="font-size:13.5px; color:var(--accent); font-weight:700; margin-bottom:18px;">
+                JwtAuth y RateLimit corren antes del CircuitBreaker.
+              </p>
+              <div class="foot" style="padding-top:12px;">
+                <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // SEGURIDAD</span>
+                <span>03 / 12</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bleed-img" onclick="openLightbox('../diagrams/p4/C%26C%20View%20P4.svg')">
+            <img src="../diagrams/p4/C%26C%20View%20P4.svg" alt="Vista C&amp;C P4" />
+            <span class="img-note">Vista C&amp;C P4 — clic para ampliar</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: SEGURIDAD DESPLIEGUE — Giant ratio + clean table + bleed vertical diagram -->
+      <section class="slide bleed-right" data-notes="2:00–3:00 (1 min) | Ahora pasa a la Vista de Despliegue: (1) S2 Limit Exposure: aunque crecimos de 25 a 35 contenedores, SOLO reverse-proxy publica puertos (:80 y :443). Ningún componente nuevo (gateway-2, consul, réplicas Hot Spare, RabbitMQ×3, rabbitmq-lb) expone puertos al host. (2) S3 Network Segmentation: 12 redes Docker (edge_net + 11 internal: true). Si un atacante compromete el borde, no alcanza ni Consul ni BD; si compromete un servicio, no alcanza BD ajenas ni Redis (solo 4 servicios están en redis_net). (3) Cierra con los números de re-verificación en P4: S1 21/21, S2 0 expuestos, S3 136/136, S4/S5 globales en el clúster (10×201 y 14×429 repartidos entre gateway-1 y 2).">
+        <div class="grid-bleed-tall">
+          <div class="bleed-left">
+            <div>
+              <div class="kicker"><span class="accent-num">02</span>Seguridad / Despliegue</div>
+              <h2 style="font-size:36px; margin-bottom:26px;">Perímetro único y 12 redes</h2>
+
+              <div style="display:flex; gap:44px; margin-bottom:26px;">
+                <div>
+                  <div class="giant-md">1<span style="font-size:38px; color:var(--muted);">/35</span></div>
+                  <div class="caption" style="margin-top:6px;">expone puertos (<code>:80/:443</code>)</div>
+                </div>
+                <div>
+                  <div class="giant-md giant-ink">11<span style="font-size:38px; color:var(--muted);">/12</span></div>
+                  <div class="caption" style="margin-top:6px;">redes <code>internal: true</code></div>
+                </div>
+              </div>
+
+              <table class="ed-table">
+                <tr><td>S1 Canal</td><td>TLS 1.2/1.3, HSTS, WSS</td><td class="num">21 / 21</td></tr>
+                <tr><td>S2 Borde</td><td>0 puertos internos</td><td class="num">10 / 10</td></tr>
+                <tr><td>S3 Redes</td><td>0 cruces ilegales</td><td class="num">136 / 136</td></tr>
+                <tr><td>S4 y S5</td><td>Cuota global y 401</td><td class="num">35 / 35</td></tr>
+              </table>
+            </div>
+
+            <div class="foot" style="padding-top:12px;">
+              <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // DESPLIEGUE</span>
+              <span>04 / 12</span>
+            </div>
+          </div>
+
+          <div class="bleed-img" onclick="openLightbox('../diagrams/p4/Deployment%20View%20P4.svg')">
+            <img src="../diagrams/p4/Deployment%20View%20P4.svg" alt="Vista de Despliegue P4" />
+            <span class="img-note">Vista de Despliegue P4 — clic para ampliar</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: RENDIMIENTO DIAGNÓSTICO P3 — Clean editorial gray+accent chart + giant metric -->
+      <section class="slide" data-notes="3:00–3:50 (50 s) | Arranca Rendimiento mostrando POR QUÉ diseñamos los patrones de P4 con evidencia de P3: en nuestra prueba de estrés k6, la rodilla de la curva apareció en 250 VUs (211,9 req/s, p95 1,09 s). De 500 a 2000 VUs los timeouts subieron hasta 78%. La telemetría mostró 2 cuellos de botella claros: (1) GET /messages/nearby sin LIMIT devolvía ~753 msgs (hasta 4.117 msgs / 2,8 MB) moviendo 9,4 GB de JSON en 3 min y llevando messages-db a 646,9% CPU y reverse-proxy a 269% CPU. (2) auth llegó a 354,6% CPU por el hashing Argon2id.">
+        <div class="head">
+          <div>
+            <div class="kicker"><span class="accent-num">03</span>Rendimiento y Escalabilidad / Línea base P3</div>
+            <h2>Dónde se saturó el sistema</h2>
+          </div>
+          <span class="time-note">2 min / 1 de 2</span>
+        </div>
+
+        <div class="body">
+          <div class="grid-asym-wide">
+            <div>
+              <div class="giant">250<span style="font-size:38px; margin-left:8px;">VUs</span></div>
+              <p style="font-size:16px; font-weight:500; color:var(--ink); margin-top:10px;">
+                Rodilla de estrés (212 RPS, p95 de 1,09 s).
+              </p>
+              <p class="caption" style="margin-top:14px; max-width:30ch;">
+                <code>/nearby</code> sin <code>LIMIT</code> movió 9,4 GB en 3 min; <code>auth</code> saturó CPU con Argon2id.
+              </p>
+              <div style="margin-top:22px; display:flex; gap:18px;">
+                <button class="raw-link" onclick="openLightbox('../../performance/results/p3-hardened/charts/02_stress_performance_curve_knee.png')">Ver curva k6</button>
+                <button class="raw-link" onclick="openLightbox('../../performance/results/p3-hardened/charts/05_resources_cpu_ram_top.png')">Ver telemetría completa</button>
+              </div>
+            </div>
+
+            <!-- Clean editorial bar chart: key bottlenecks in single accent, rest in neutral gray -->
+            <div>
+              <div class="kicker" style="margin-bottom:14px;">Pico de CPU medido bajo estrés (% de núcleo)</div>
+              <svg viewBox="0 0 680 310" style="width:100%; height:auto; display:block;" aria-label="Uso pico de CPU por contenedor en P3">
+                <!-- Baseline vertical axis -->
+                <line x1="150" y1="8" x2="150" y2="286" stroke="#CBC7BD" stroke-width="1"/>
+
+                <!-- Row 1: messages-db (KEY ACCENT — Famicom Red) -->
+                <text x="136" y="42" text-anchor="end" font-family="DM Sans, sans-serif" font-size="15" font-weight="700" fill="#1C1F22">messages-db</text>
+                <rect x="150" y="20" width="440" height="32" fill="#B52B32"/>
+                <text x="602" y="42" font-family="Newsreader, serif" font-size="22" font-weight="600" fill="#B52B32">647%</text>
+
+                <!-- Row 2: auth (KEY ACCENT softer tint) -->
+                <text x="136" y="96" text-anchor="end" font-family="DM Sans, sans-serif" font-size="15" font-weight="700" fill="#1C1F22">auth</text>
+                <rect x="150" y="74" width="242" height="32" fill="#B52B32" opacity="0.68"/>
+                <text x="404" y="96" font-family="Newsreader, serif" font-size="22" font-weight="600" fill="#B52B32">355%</text>
+
+                <!-- Row 3: reverse-proxy -->
+                <text x="136" y="150" text-anchor="end" font-family="DM Sans, sans-serif" font-size="14" fill="#525B62">reverse-proxy</text>
+                <rect x="150" y="130" width="183" height="28" fill="#CBC7BD"/>
+                <text x="345" y="150" font-family="DM Sans, sans-serif" font-size="14" fill="#848E96">269%</text>
+
+                <!-- Row 4: messages -->
+                <text x="136" y="200" text-anchor="end" font-family="DM Sans, sans-serif" font-size="14" fill="#525B62">messages</text>
+                <rect x="150" y="180" width="116" height="28" fill="#CBC7BD"/>
+                <text x="278" y="200" font-family="DM Sans, sans-serif" font-size="14" fill="#848E96">171%</text>
+
+                <!-- Row 5: gateway -->
+                <text x="136" y="250" text-anchor="end" font-family="DM Sans, sans-serif" font-size="14" fill="#525B62">gateway</text>
+                <rect x="150" y="230" width="116" height="28" fill="#CBC7BD"/>
+                <text x="278" y="250" font-family="DM Sans, sans-serif" font-size="14" fill="#848E96">171%</text>
+
+                <!-- Footnote annotation -->
+                <text x="150" y="302" font-family="DM Sans, sans-serif" font-size="12.5" fill="#848E96">78% de timeouts al alcanzar 2.000 VUs en P3.</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // RENDIMIENTO P3</span>
+          <span>05 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: RENDIMIENTO PATRONES P4 — Clean flow schematic + Before/After comparison -->
+      <section class="slide" data-notes="3:50–5:00 (1 min 10 s) | Explica cómo atacamos los dos cuellos de botella en C&C y Despliegue: (1) P&S 1 Load Balancer en dos niveles: en el borde, Nginx reparte hacia gateway-1 y gateway-2 con least_conn (clave porque un login Argon2id o un WebSocket pesan distinto a un GET) + keepalive 64 + max_fails=3. En el plano interno, gateway-1/2 usa Spring Cloud LoadBalancer (lb://) sobre Consul hacia réplicas activo-activo de auth×2, messages×2 y network×2. (2) P&S 2 Cache-Aside + LIMIT + Gzip: messages consulta Redis DB 2 por cuadrícula espacial adaptada al radio (5,5 m a 222 m), TTL de 20 s, invalidación O(1) por época de super-celda al publicar o borrar, fail-open si Redis cae. Con LIMIT (default 100, máx 200) y gzip nivel 5 en Nginx, eliminamos >90% de la amplificación de 9,4 GB. Todo esto lo probaremos en la Demo 1.">
+        <div class="head">
+          <div>
+            <div class="kicker"><span class="accent-num">03</span>Rendimiento y Escalabilidad / Solución P4</div>
+            <h2>Balanceo en dos niveles y Cache-Aside espacial</h2>
+          </div>
+          <span class="time-note">2 min / 2 de 2</span>
+        </div>
+
+        <div class="body" style="justify-content:space-between; padding:12px 0 6px;">
+          <!-- Hairline architectural schematic: GeoPicto charcoal + gray + Famicom Red accent -->
+          <svg viewBox="0 0 1160 156" style="width:100%; height:auto; display:block; margin:auto 0;" aria-label="Arquitectura Load Balancer dos niveles y Cache-Aside">
+            <defs>
+              <marker id="ed-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#848E96"/></marker>
+              <marker id="ed-arr-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#B52B32"/></marker>
+            </defs>
+
+            <!-- Nginx -->
+            <rect x="2" y="24" width="210" height="106" rx="3" fill="#FFFFFF" stroke="#24272A" stroke-width="1.5"/>
+            <text x="20" y="54" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#1C1F22">reverse-proxy</text>
+            <text x="20" y="78" font-family="DM Sans, sans-serif" font-size="13" fill="#525B62">least_conn · keepalive 64</text>
+            <text x="20" y="100" font-family="DM Sans, sans-serif" font-size="13" font-weight="700" fill="#B52B32">gzip nivel 5</text>
+
+            <line x1="212" y1="77" x2="294" y2="77" stroke="#848E96" stroke-width="1.4" marker-end="url(#ed-arr)"/>
+
+            <!-- Gateway x2 -->
+            <rect x="302" y="24" width="200" height="106" rx="3" fill="#FFFFFF" stroke="#CBC7BD" stroke-width="1.3"/>
+            <text x="320" y="54" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#1C1F22">gateway ×2</text>
+            <text x="320" y="78" font-family="DM Sans, sans-serif" font-size="13" fill="#525B62">Spring Cloud lb://</text>
+            <text x="320" y="100" font-family="DM Sans, sans-serif" font-size="13" fill="#848E96">catálogo Consul</text>
+
+            <line x1="502" y1="77" x2="584" y2="77" stroke="#848E96" stroke-width="1.4" marker-end="url(#ed-arr)"/>
+
+            <!-- Active-Active Pools -->
+            <rect x="592" y="24" width="218" height="106" rx="3" fill="#FFFFFF" stroke="#CBC7BD" stroke-width="1.3"/>
+            <text x="610" y="54" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#1C1F22">Pools activo-activo</text>
+            <text x="610" y="78" font-family="DM Sans, sans-serif" font-size="13" fill="#525B62">auth ×2 · messages ×2</text>
+            <text x="610" y="100" font-family="DM Sans, sans-serif" font-size="13" fill="#525B62">network ×2 · LIMIT 100</text>
+
+            <!-- HIT arrow to Redis DB 2 -->
+            <line x1="810" y1="56" x2="900" y2="56" stroke="#B52B32" stroke-width="1.8" marker-end="url(#ed-arr-acc)"/>
+            <text x="855" y="46" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" font-weight="700" fill="#B52B32">HIT</text>
+
+            <!-- MISS arrow to PostGIS -->
+            <line x1="810" y1="104" x2="900" y2="104" stroke="#848E96" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#ed-arr)"/>
+            <text x="855" y="122" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="11.5" fill="#848E96">MISS</text>
+
+            <!-- Redis DB 2 (Famicom Red accent) -->
+            <rect x="908" y="16" width="248" height="62" rx="3" fill="#FDF1F1" stroke="#B52B32" stroke-width="1.5"/>
+            <text x="924" y="42" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#B52B32">Redis DB 2 (Cache-Aside)</text>
+            <text x="924" y="63" font-family="DM Sans, sans-serif" font-size="12.5" fill="#1C1F22">Celda espacial · O(1) · fail-open</text>
+
+            <!-- PostGIS -->
+            <rect x="908" y="88" width="248" height="46" rx="3" fill="#FFFFFF" stroke="#CBC7BD" stroke-width="1.2"/>
+            <text x="924" y="116" font-family="DM Sans, sans-serif" font-size="13.5" fill="#525B62">PostGIS (solo MISS / escritura)</text>
+          </svg>
+
+          <!-- Clean Before / After Comparison -->
+          <div class="split-rule" style="padding-top:20px; border-top:1px solid var(--rule);">
+            <div>
+              <div class="kicker">Antes (P3)</div>
+              <div class="big-num" style="color:var(--muted); margin-bottom:8px;">9,4 GB</div>
+              <p class="caption">en 3 min sin <code>LIMIT</code>, sin caché y en nodos únicos.</p>
+            </div>
+            <div class="v-rule" style="min-height:110px;"></div>
+            <div>
+              <div class="kicker" style="color:var(--accent);">Después (P4)</div>
+              <div class="big-num accent" style="margin-bottom:8px;">&gt; 90% menos tráfico</div>
+              <p class="caption"><code>least_conn</code>, <code>LIMIT</code> acotado, <code>gzip</code> y caché DB 2 (14/14 OK).</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // RENDIMIENTO P4</span>
+          <span>06 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: CONFIABILIDAD REL 1 & REL 2 — Giant numbers split -->
+      <section class="slide" data-notes="5:00–6:00 (1 min) | Entra a Confiabilidad explicando que P4 agrega un cuarto plano en C&C: el Plano de Control de Disponibilidad. Empieza por los dos primeros patrones: (1) Rel 1 Replication Hot Spare: duplicamos las 2 BD críticas (auth-db y messages-db) con streaming replication WAL en sus mismas redes aisladas. Decisión clave: streaming asíncrono + physical replication slot (no bloquea al primario si cae la réplica y evita perder WAL). Medido: rezago 0 B, replay <=1 ms, promoción con pg_ctl promote en 170–240 ms y 0% pérdida de datos replicados. (2) Rel 2 Service Discovery: Consul en gateway_net reemplaza las URLs fijas de P3; los 7 servicios se auto-registran con un script común y healthcheck cada 5 s. En apagado ordenado hay 0 peticiones fallidas, y si Consul cae, LastKnownInstancesSupplier mantiene vivo el enrutamiento.">
+        <div class="head">
+          <div>
+            <div class="kicker"><span class="accent-num">04</span>Confiabilidad / Plano de disponibilidad</div>
+            <h2>Hot Spare y Service Discovery</h2>
+          </div>
+          <span class="time-note">2 min / 1 de 2</span>
+        </div>
+
+        <div class="body">
+          <div class="split-rule">
+            <!-- Rel 1 -->
+            <div>
+              <div class="kicker">Rel 1 / Replicación WAL asíncrona</div>
+              <div class="giant" style="margin:12px 0 14px;">170<span style="font-size:40px; margin-left:8px;">ms</span></div>
+              <p style="font-size:16px; color:var(--ink); font-weight:500; margin-bottom:10px;">
+                Promoción determinista en <code>auth-db</code> y <code>messages-db</code>.
+              </p>
+              <p class="caption" style="max-width:36ch;">
+                0 bytes de rezago WAL, replay ≤ 1 ms y 38/38 pruebas sin pérdida.
+              </p>
+            </div>
+
+            <div class="v-rule"></div>
+
+            <!-- Rel 2 -->
+            <div>
+              <div class="kicker">Rel 2 / Consul en gateway_net</div>
+              <div class="giant giant-ink" style="margin:12px 0 14px;">0<span style="font-size:40px; color:var(--muted); margin-left:10px;">errores</span></div>
+              <p style="font-size:16px; color:var(--ink); font-weight:500; margin-bottom:10px;">
+                En baja ordenada (0/697) y caída de Consul (0/40).
+              </p>
+              <p class="caption" style="max-width:36ch;">
+                Auto-registro de 7 servicios cada 5 s; <code>LastKnown</code> sostiene el enrutamiento.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // CONFIABILIDAD</span>
+          <span>07 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: CONFIABILIDAD REL 3 & REL 4 — Destructive test number + Clean latency contrast chart -->
+      <section class="slide" data-notes="6:00–7:00 (1 min) | Cierra Confiabilidad con los otros dos patrones: (3) Rel 3 Cluster Pattern: cómputo activo-activo (gateway, auth, messages y network ×2) y broker RabbitMQ de 3 nodos con 19/19 Quorum Queues sobre Raft detrás de rabbitmq-lb (HAProxy TCP con alias rabbitmq:5672 para no cambiar los 9 clientes). En la prueba destructiva matando rabbitmq-2 con SIGKILL y deteniendo messages-2 a la vez: 0 de 939 peticiones fallidas, quórum 2/3 sin particiones y publicación + moderación activas. (4) Rel 4 Circuit Breaker: Resilience4j en gateway-1/2 con un disyuntor independiente por servicio, TimeLimiter de 3 s (vs. 60 s en P3), apertura al 50% de fallos/lentas, fallback 503 con degraded:true en p95=13 ms y auto-recuperación OPEN→HALF_OPEN→CLOSED en ~10 s. Lo veremos en vivo en la Demo 2.">
+        <div class="head">
+          <div>
+            <div class="kicker"><span class="accent-num">04</span>Confiabilidad / Tolerancia y contención</div>
+            <h2>Clúster Quorum y Circuit Breaker</h2>
+          </div>
+          <span class="time-note">2 min / 2 de 2</span>
+        </div>
+
+        <div class="body">
+          <div class="grid-asym">
+            <!-- Rel 3 -->
+            <div>
+              <div class="kicker">Rel 3 / App ×2 y RabbitMQ ×3 (Raft)</div>
+              <div class="giant" style="margin:10px 0 14px;">0<span style="font-size:40px; color:var(--muted); margin-left:6px;">/ 939</span></div>
+              <p style="font-size:16px; color:var(--ink); font-weight:500; margin-bottom:10px;">
+                Peticiones fallidas al matar <code>rmq-2</code> y <code>messages-2</code> a la vez.
+              </p>
+              <p class="caption" style="max-width:34ch;">
+                19/19 Quorum Queues detrás de HAProxy (<code>rabbitmq:5672</code>). Verificado 55/55.
+              </p>
+            </div>
+
+            <!-- Rel 4: Clean contrast bar chart -->
+            <div>
+              <div class="kicker" style="margin-bottom:18px;">Rel 4 / Respuesta ante servicio colgado (Resilience4j)</div>
+              <svg viewBox="0 0 620 235" style="width:100%; height:auto; display:block;" aria-label="Comparación de tiempos de espera P3 vs P4 Circuit Breaker">
+                <!-- P3 60s -->
+                <text x="0" y="22" font-family="DM Sans, sans-serif" font-size="14" fill="#525B62">P3 sin disyuntor (timeout Nginx)</text>
+                <rect x="0" y="34" width="510" height="30" fill="#CBC7BD"/>
+                <text x="524" y="55" font-family="Newsreader, serif" font-size="22" fill="#848E96">60 s</text>
+
+                <!-- P4 TimeLimiter 2.8s -->
+                <text x="0" y="102" font-family="DM Sans, sans-serif" font-size="14" fill="#525B62">P4 TimeLimiter (corte máximo)</text>
+                <rect x="0" y="114" width="56" height="30" fill="#525B62"/>
+                <text x="68" y="135" font-family="Newsreader, serif" font-size="22" fill="#1C1F22">2,8 s</text>
+
+                <!-- P4 Fail-fast OPEN 13ms (Famicom Red ACCENT) -->
+                <text x="0" y="182" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#B52B32">P4 Circuit OPEN (fail-fast p95, cero cascada)</text>
+                <rect x="0" y="194" width="10" height="30" fill="#B52B32"/>
+                <text x="24" y="216" font-family="Newsreader, serif" font-size="28" font-weight="600" fill="#B52B32">13 ms</text>
+                <text x="116" y="214" font-family="DM Sans, sans-serif" font-size="13" fill="#848E96">auto-recuperación &lt; 10 s</text>
+              </svg>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // CONFIABILIDAD</span>
+          <span>08 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: INTEROPERABILIDAD — Editorial thesis quote + minimal adapter line + 3 stats -->
+      <section class="slide" data-notes="7:00–8:00 (1 min exacto) | Sé súper preciso en este minuto: en Vista C&C agregamos el patrón Adapter / Anti-Corruption Layer con estándares abiertos dentro de services/messages (internal/interop/), sin modificar PostGIS ni RabbitMQ. Dos flujos por el mismo perímetro HTTPS + JWT + RateLimit: (1) Salida: GET /api/messages/nearby?format=geojson o Accept: application/geo+json traduce el modelo interno a GeoJSON RFC 7946 DESPUÉS de Cache-Aside, así reutilizamos Redis DB 2 sin duplicar caché. (2) Entrada: POST /api/interop/events recibe CloudEvents v1.0 + GeoJSON Feature, valida el contrato, deduplica por source+id en Redis DB 2 (24 h, fail-open), responde 202 Accepted y dispara la misma coreografía message.submitted.v1 → moderation → PUBLISHED; errores en RFC 9457. Resultado en los 35 contenedores: 36/36 OK, ingesta p95 = 29,8 ms (< 200 ms) y 16/16 payloads inválidos rechazados sin tocar PostGIS.">
+        <div class="head">
+          <div>
+            <div class="kicker"><span class="accent-num">05</span>Interoperabilidad / Vista C&amp;C</div>
+            <h2>Adapter / Anti-Corruption Layer</h2>
+          </div>
+          <span class="time-note">1 min</span>
+        </div>
+
+        <div class="body" style="justify-content:space-between; padding:18px 0 8px;">
+          <p class="quote-display">
+            «El dominio PostGIS no conoce GeoJSON ni CloudEvents.»
+          </p>
+
+          <!-- Ultra-clean single-accent flow line (GeoPicto Famicom Red) -->
+          <svg viewBox="0 0 1160 112" style="width:100%; height:auto; display:block;" aria-label="Flujo Adapter GeoJSON y CloudEvents">
+            <defs>
+              <marker id="io-arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#B52B32"/></marker>
+              <marker id="io-arr-g" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 1 L10 5 L0 9z" fill="#848E96"/></marker>
+            </defs>
+
+            <rect x="2" y="14" width="212" height="84" rx="3" fill="#FFFFFF" stroke="#CBC7BD" stroke-width="1.3"/>
+            <text x="16" y="44" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#1C1F22">Cliente GIS externo</text>
+            <text x="16" y="66" font-family="DM Sans, sans-serif" font-size="12" fill="#848E96">GeoJSON · CloudEvents · RFC 9457</text>
+
+            <line x1="216" y1="44" x2="372" y2="44" stroke="#B52B32" stroke-width="1.6" marker-end="url(#io-arr)"/>
+            <text x="294" y="34" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#B52B32">POST /interop/events</text>
+
+            <line x1="372" y1="74" x2="220" y2="74" stroke="#848E96" stroke-width="1.4" marker-end="url(#io-arr-g)"/>
+            <text x="296" y="92" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#848E96">GET ?format=geojson</text>
+
+            <rect x="380" y="10" width="406" height="92" rx="3" fill="#FDF1F1" stroke="#B52B32" stroke-width="1.6"/>
+            <text x="398" y="40" font-family="DM Sans, sans-serif" font-size="14.5" font-weight="700" fill="#B52B32">Adapter (internal/interop/)</text>
+            <text x="398" y="64" font-family="DM Sans, sans-serif" font-size="13" fill="#1C1F22">Traduce post Cache-Aside (sin duplicar caché)</text>
+            <text x="398" y="84" font-family="DM Sans, sans-serif" font-size="12.5" fill="#525B62">Dedup 24 h en Redis DB 2 · HTTPS + JWT + RateLimit</text>
+
+            <line x1="786" y1="56" x2="884" y2="56" stroke="#848E96" stroke-width="1.4" marker-end="url(#io-arr-g)"/>
+
+            <rect x="892" y="14" width="264" height="84" rx="3" fill="#FFFFFF" stroke="#24272A" stroke-width="1.5"/>
+            <text x="910" y="44" font-family="DM Sans, sans-serif" font-size="14" font-weight="700" fill="#1C1F22">Núcleo aislado</text>
+            <text x="910" y="68" font-family="DM Sans, sans-serif" font-size="13" fill="#525B62">PostGIS y RabbitMQ intactos</text>
+          </svg>
+
+          <!-- 3 clean metrics -->
+          <div style="display:grid; grid-template-columns:repeat(3, 1fr); gap:40px; padding-top:16px; border-top:1px solid var(--rule);">
+            <div>
+              <div class="big-num accent">36 / 36</div>
+              <div class="caption" style="margin-top:4px;">pruebas de interoperabilidad</div>
+            </div>
+            <div>
+              <div class="big-num">29,8 ms</div>
+              <div class="caption" style="margin-top:4px;">ingesta p95 (SLA &lt; 200 ms)</div>
+            </div>
+            <div>
+              <div class="big-num">16 / 16</div>
+              <div class="caption" style="margin-top:4px;">payloads inválidos rechazados</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // INTEROPERABILIDAD</span>
+          <span>09 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: DEMO 1 — Clean editorial table + terminal strip -->
+      <section class="slide" data-notes="8:00–10:30 (2 min 30 s) | DEMO EN VIVO 1 (Rendimiento y Escalabilidad): Enuncia los 6 elementos del escenario señalando la tabla, luego cambia a terminal y corre 'node scripts/test-cache-aside.mjs --insecure'. Señala en vivo: (1) Primera consulta X-Cache: MISS (sin dato en caché → consulta PostGIS) vs. segunda consulta y consulta desplazada ~15 m en la misma celda X-Cache: HIT desde Redis DB 2 con caída de latencia. (2) Paginación LIMIT (?limit=2 devuelve 2, ?limit=999 acota a <=200 vs. P3 sin límite que devolvía hasta 4.117 msgs / 2,8 MB). (3) Compresión gzip activa en reverse-proxy (ahorro real de bytes). (4) Invalidación automática O(1) al publicar y borrar un mensaje sin esperar el TTL de 20 s, y claves geo:* aisladas solo en Redis DB 2.">
+        <div class="head">
+          <div>
+            <div class="kicker"><span class="accent-num">06</span>Demo en vivo 1 / Rendimiento y Escalabilidad</div>
+            <h2>P&amp;S 2: Cache-Aside, LIMIT y Gzip</h2>
+          </div>
+          <span class="time-note">2,5 min</span>
+        </div>
+
+        <div class="body" style="justify-content:space-between; padding:12px 0 6px;">
+          <table class="ed-table" style="margin:auto 0;">
+            <thead>
+              <tr><th>Elemento</th><th>Escenario en ejecución</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Fuente</td><td>Clientes concurrentes consultando zonas densas.</td></tr>
+              <tr><td>Estímulo</td><td>Consultas repetidas a <code>/messages/nearby</code> + escritura y borrado.</td></tr>
+              <tr><td>Sin vs. Con</td><td><strong>P3:</strong> directo a PostGIS sin <code>LIMIT</code> (647% CPU) &nbsp;/&nbsp; <strong class="accent-text">P4:</strong> Redis DB 2 + <code>LIMIT ≤ 200</code> + <code>gzip</code>.</td></tr>
+              <tr><td>Entorno</td><td>35 contenedores en operación normal vía HTTPS.</td></tr>
+              <tr><td>Respuesta</td><td><code>MISS</code> → <code>HIT</code> en misma celda (+15 m); escritura invalida en O(1).</td></tr>
+              <tr><td>Medida</td><td>Menor latencia en <code>HIT</code>, ahorro <code>gzip</code> &gt; 60%, DB 2 aislada (<strong class="accent-text">14 / 14 OK</strong>).</td></tr>
+            </tbody>
+          </table>
+
+          <div class="cmd-strip">
+            <span class="prompt">$</span>
+            <span>node scripts/test-cache-aside.mjs --insecure</span>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // DEMO 1</span>
+          <span>10 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: DEMO 2 — Asymmetric phases left + compact spec right (different layout from Slide 10) -->
+      <section class="slide" data-notes="10:30–13:00 (2 min 30 s) | DEMO EN VIVO 2 (Confiabilidad): Enuncia los 6 elementos y corre 'NODE_EXTRA_CA_CERTS=nginx/certs/ca.pem node scripts/test-circuit-breaker.mjs' (o con --insecure si usan cert temporal). Explica cada fase mientras imprime: (0) Línea base: ambos gateways CLOSED y /api/reputation/me en 200. (1) Inyección de falla: docker compose pause reputation (simula servicio colgado). Contraste SIN patrón (P3): cada petición quedaba colgada 60 s agotando conexiones del gateway. (2) CON patrón (P4): el TimeLimiter corta en <=3 s (2,8 s), las dos réplicas pasan a OPEN. (3) En OPEN responde 503 + degraded:true + Retry-After en p95 ~13 ms (fail-fast), mientras /api/messages/nearby y /api/profiles/me siguen en 200 OK (cero cascada). (4) unpause reputation: auto-recuperación OPEN → HALF_OPEN → CLOSED en ~10 s.">
+        <div class="head">
+          <div>
+            <div class="kicker"><span class="accent-num">06</span>Demo en vivo 2 / Confiabilidad</div>
+            <h2>Rel 4: Circuit Breaker con Fallback</h2>
+          </div>
+          <span class="time-note">2,5 min</span>
+        </div>
+
+        <div class="body" style="justify-content:space-between; padding:12px 0 6px;">
+          <div class="grid-asym" style="gap:52px; margin:auto 0;">
+            <div>
+              <div class="kicker" style="margin-bottom:16px;">Fases en consola</div>
+              <ol class="phase-list">
+                <li>
+                  <span class="phase-num">00</span>
+                  <div>
+                    <div class="phase-title">Línea base CLOSED</div>
+                    <div class="phase-desc"><code>gateway-1/2</code> sanos y <code>reputation</code> en 200.</div>
+                  </div>
+                </li>
+                <li>
+                  <span class="phase-num">01</span>
+                  <div>
+                    <div class="phase-title">pause reputation</div>
+                    <div class="phase-desc">Corta en ≤ 2,8 s y abre ambos disyuntores.</div>
+                  </div>
+                </li>
+                <li>
+                  <span class="phase-num">02</span>
+                  <div>
+                    <div class="phase-title">Fail-fast sin cascada</div>
+                    <div class="phase-desc">503 en 13 ms; <code>nearby</code> y <code>profiles</code> en 200.</div>
+                  </div>
+                </li>
+                <li>
+                  <span class="phase-num">03</span>
+                  <div>
+                    <div class="phase-title">Auto-recuperación</div>
+                    <div class="phase-desc"><code>unpause</code> → <code>HALF_OPEN → CLOSED</code> en &lt; 10 s.</div>
+                  </div>
+                </li>
+              </ol>
+            </div>
+
+            <table class="ed-table" style="font-size:13.5px;">
+              <thead>
+                <tr><th>Elemento</th><th>Especificación</th></tr>
+              </thead>
+              <tbody>
+                <tr><td>Fuente</td><td>Microservicio <code>reputation</code>.</td></tr>
+                <tr><td>Estímulo</td><td><code>docker compose pause reputation</code>.</td></tr>
+                <tr><td>Sin vs. Con</td><td><strong>P3:</strong> retenido 60 s &nbsp;/&nbsp; <strong class="accent-text">P4:</strong> Resilience4j 3 s.</td></tr>
+                <tr><td>Entorno</td><td>HTTPS con 2 gateways y tráfico paralelo.</td></tr>
+                <tr><td>Respuesta</td><td>Abre circuito, 503 degradado, auto-sana.</td></tr>
+                <tr><td>Medida</td><td>Corte ≤ 2,8 s · p95 <strong class="accent-text">13 ms</strong> · 0 errores hermanos.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="cmd-strip">
+            <span class="prompt">$</span>
+            <span>NODE_EXTRA_CA_CERTS=nginx/certs/ca.pem node scripts/test-circuit-breaker.mjs</span>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // DEMO 2</span>
+          <span>11 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: CIERRE — Quiet editorial closing with huge serif headline + 4 summary figures -->
+      <section class="slide" data-notes="Cierre (últimos 10–15 s si sobra tiempo, o déjala proyectada durante la ronda de preguntas): resume que GeoPicto pasó de un prototipo funcional a una arquitectura distribuida de 35 contenedores verificada con pruebas automatizadas en todos los atributos de calidad (Seguridad, Rendimiento, Confiabilidad e Interoperabilidad) sin regresiones.">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+          <img class="logo-mark" style="width:48px; height:48px; margin-bottom:0;" src="../logo.png" alt="Logo GeoPicto" />
+          <div style="text-align:right; font-size:13px; color:var(--muted); line-height:1.5;">
+            <strong style="color:var(--ink);">Equipo 2F / GeoPicto</strong><br />
+            Universidad Nacional de Colombia
+          </div>
+        </div>
+
+        <div class="body" style="justify-content:center; gap:44px;">
+          <div>
+            <h1 style="font-size:84px; margin-bottom:14px;">Gracias.</h1>
+            <p class="lead">Arquitectura verificada de punta a punta sobre 35 contenedores, sin regresiones.</p>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(4, 1fr); gap:32px; padding-top:24px; border-top:1px solid var(--ink);">
+            <div>
+              <div class="big-num accent">202 / 202</div>
+              <div class="caption" style="margin-top:6px;">Seguridad S1–S5</div>
+            </div>
+            <div>
+              <div class="big-num">&gt; 90%</div>
+              <div class="caption" style="margin-top:6px;">Menos tráfico JSON</div>
+            </div>
+            <div>
+              <div class="big-num">0 / 939</div>
+              <div class="caption" style="margin-top:6px;">Fallos en caída doble</div>
+            </div>
+            <div>
+              <div class="big-num">36 / 36</div>
+              <div class="caption" style="margin-top:6px;">Interoperabilidad</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="foot">
+          <span class="foot-brand"><img src="../../frontend/profile-web/src/app/icon.svg" alt="" />GEOPICTO // PREGUNTAS</span>
+          <span>12 / 12</span>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Zoom Lightbox -->
+  <div id="lightbox" class="lightbox" onclick="closeLightbox()">
+    <img id="lightboxImg" src="" alt="Vista ampliada" />
+  </div>
+
+  <script>
+    const slides = Array.from(document.querySelectorAll('.slide'));
+    let current = 0;
+
+    function showSlide(index) {
+      current = Math.max(0, Math.min(slides.length - 1, index));
+      slides.forEach((s, i) => s.classList.toggle('active', i === current));
+      if (window.location.hash !== `#${current + 1}`) {
+        history.replaceState(null, '', `#${current + 1}`);
+      }
+    }
+
+    function nextSlide() { showSlide(current + 1); }
+    function prevSlide() { showSlide(current - 1); }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.();
+      } else {
+        document.exitFullscreen?.();
+      }
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightbox').classList.add('open');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightbox').classList.remove('open');
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') { closeLightbox(); return; }
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      else if (e.key.toLowerCase() === 'f') { toggleFullscreen(); }
+    });
+
+    const initialHash = parseInt(window.location.hash.replace('#', ''), 10);
+    showSlide(Number.isFinite(initialHash) ? initialHash - 1 : 0);
+  </script>
+</body>
+</html>
